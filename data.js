@@ -166,7 +166,7 @@ const FORMAT_ADVICE = `Rispondi con esattamente questi titoli, ognuno su una rig
 ## Cosa può esserci dietro
 (2-4 frasi: ipotesi sui bisogni dell'altro, con "forse"; tieni conto dell'età)
 ## Perché succede
-(2-4 frasi: la spiegazione, con la fase di autonomia o il bisogno; semplice e concreta)
+(2-4 frasi: la spiegazione, con la fase di autonomia o il bisogno; semplice e concreta; la prima frase deve bastare da sola)
 ## E tu?
 (1-3 frasi: i suoi bisogni in questa storia)
 ## Dove puoi guardarti dentro

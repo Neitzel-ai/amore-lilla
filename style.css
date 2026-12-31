@@ -31,7 +31,7 @@ small,.sm,.hint{font-size:14px;color:var(--soft)}
 .big{font:750 clamp(22px,3.400vw,30px)/1.25 var(--serif)}
 /* menu */
 nav{position:fixed;z-index:9;inset:auto 0 0;background:var(--deep);display:flex;justify-content:center;padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
-nav a{flex:0 1 112px;text-align:center;color:#cdd6d4;text-decoration:none;font-weight:600;font-size:14px;padding:6px 1px;border-radius:14px;min-height:50px;display:grid;justify-items:center;align-content:center;gap:1px}
+nav a{position:relative;flex:1 1 auto;max-width:112px;text-align:center;color:#cdd6d4;text-decoration:none;font-weight:600;font-size:14px;padding:6px 1px;border-radius:14px;min-height:50px;display:grid;justify-items:center;align-content:center;gap:1px}
 nav svg,.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round;flex:none}
 nav a[aria-current]{background:var(--sun);color:var(--ink)}
 /* consiglio */
@@ -104,3 +104,8 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff;border-radius:18px;wi
 #mTry .stack button{justify-content:flex-start;text-align:left;padding:11px 16px}#mTry button[disabled]{opacity:1}
 .lila .brief{background:#12181b}.lila .brief h3{color:var(--sun);font-size:16px}
 .who{margin:0;display:grid;gap:6px;justify-items:start}.who img{display:block;width:min(100%,300px);aspect-ratio:1;object-fit:cover;object-position:50% 0;background:#fff;border-radius:18px;box-shadow:0 8px 0 var(--mid)}.who figcaption{font-size:14px;color:#c9d2d0;margin-top:10px}
+.last{gap:6px;margin-top:4px}.last .row{margin-top:4px}.lila .last button{border-color:var(--deep)}
+.ans>.row{display:flex}.ans .why button.main,.ans .why button.go{background:var(--deep);color:#fff}.brief>.ln:first-child{border-top:0;padding-top:0}.turn{gap:16px;scroll-margin-top:16px}#log{gap:28px}.note h3{overflow-wrap:anywhere}#cTopic{overflow-wrap:anywhere}
+.sync{font-size:14px;color:#c9d2d0;display:flex;gap:8px;align-items:center}.sync::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#94a1a5}.sync[data-ok=true]::before{background:#9ccf6a}
+.dots{font-weight:600}nav .dot::after{content:"";position:absolute;top:6px;right:calc(50% - 18px);width:10px;height:10px;border-radius:50%;background:var(--sun);border:2px solid var(--deep)}
+@media(max-width:560px){nav a{font-size:12.500px;padding-inline:2px}}

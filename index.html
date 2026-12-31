@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -28,14 +28,26 @@
 <div id="v-consiglio" data-view>
   <header class="band lila hero"><div class="in"><button class="how" data-go="metodo"><span>Come funziona LilaLiebe</span><small>2 minuti</small></button><h1 id="hello">Ciao. Che succede?</h1><p>Una riga basta. La risposta breve arriva in dieci secondi.</p>
     <div class="scene" id="scene" role="button" tabindex="0" aria-label="Gioco: il carro armato spara un calzino verso l'aereo"><svg viewBox="20 -14 360 146" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-200 132 -90 74-40 100 20 46l30 24 26-34 34 44 40-26 46 50 40-58 24 30 34-50 40 54 36-24 60 40 60-30 110 66Z" fill="#2c3a41"/><path d="M76 36l-9 12 10 6 8-4 6 4ZM236 46l-8 11 9 3 9-3ZM294 26l-9 13 9 5 7-4 6 3Z" fill="#8f9ea3"/><path d="M-200 132V112c140-18 240 6 360-4 130-10 240-4 440 6v18Z" fill="#3a472b"/><text class="pl" x="200" y="50" text-anchor="middle" textLength="312" lengthAdjust="spacingAndGlyphs">PANZER LIEBE</text><g id="gPlane"><use href="#plane" width="92" height="42"/></g><g id="gSock" visibility="hidden"><use href="#sock" width="16" height="18" x="-8" y="-9"/></g><g id="gTank"><use href="#tank" width="92" height="46.500" y="84"/></g></svg></div>
-    <form class="ask" id="askForm"><div class="row" id="about" role="group" aria-label="Di chi si tratta"><button type="button" data-v="figlio" aria-pressed="true">Figlio</button><button type="button" data-v="compagna" aria-pressed="false">Compagna</button><button type="button" data-v="io" aria-pressed="false">Io</button></div>
+    <form class="ask" id="askForm"><div class="row" id="about" role="group" aria-label="Di chi si tratta"><button type="button" data-v="figlio" aria-pressed="false">Figlio</button><button type="button" data-v="compagna" aria-pressed="false">Compagna</button><button type="button" data-v="io" aria-pressed="false">Io</button></div>
       <textarea id="q" aria-label="Racconta la situazione" placeholder="Ha lanciato le scarpe e io ho urlato."></textarea>
-      <div class="row sp"><button type="button" data-mic="q" hidden><span>Detta</span></button><button class="go" id="askBtn">Chiedi consiglio</button></div><small id="michint">Per parlare: tocca il campo e usa il microfono della tastiera.</small></form>
+      <div class="row sp"><button type="button" data-mic="q" hidden><span>Detta</span></button><button class="go" id="askBtn">Chiedi consiglio</button></div><small data-michint>Per parlare: tocca il campo e usa il microfono della tastiera.</small></form>
+    <div class="box last" id="lastBox" hidden><small>Ultima conversazione</small><h3 id="lastTopic"></h3><small id="lastWhen"></small><div class="row"><button id="lastBtn">Continua a raccontare</button></div></div>
     <div class="scorer"><small id="score">Tocca il carro armato: lancia calzini all'aereo.</small><button type="button" id="snd" aria-pressed="true">Suono acceso</button></div>
     <div class="row"><button class="sun" id="openSos" aria-expanded="false" aria-controls="sos">È un incendio: aiuto subito</button><button id="lucky">Sorprendimi</button></div></div></header>
   <section class="band dark" id="sos" hidden><div class="in"><h2>Adesso agire, parlare dopo</h2><ol class="sos" id="sosList"></ol><p>Senti che stai per perdere il controllo? Metti tutti al sicuro, esci un attimo dalla stanza e chiama qualcuno. In pericolo: <b>112</b>.</p><div class="row"><button class="sun" id="sosNum">Numeri di aiuto</button><button id="sosTell">Racconta com'è andata</button></div></div></section>
-  <section class="band" id="chatBand" hidden><div class="in"><div class="ans" id="chat" aria-live="polite"></div><div class="row"><button id="restart" hidden>Ricomincia da capo</button></div></div></section>
+  <section class="band" id="readBand" hidden><div class="in"><div class="ans" id="read" aria-live="polite"></div></div></section>
   <section class="band mist"><div class="in"><h2>La biblioteca dei consigli</h2><div id="browse"></div></div></section>
+</div>
+
+<div id="v-chat" data-view hidden>
+  <div id="cList"><header class="band lila"><div class="in"><h1>Le tue conversazioni</h1><p>Riprendi da dove eravate rimasti.</p><div class="row"><button class="sun" id="cNew2">Nuova conversazione</button></div></div></header>
+    <section class="band"><div class="in"><input id="cSearch" type="search" aria-label="Cerca nelle conversazioni" placeholder="Cerca nelle conversazioni" hidden><div id="cItems"></div></div></section></div>
+  <div id="cOpen" hidden><header class="band lila"><div class="in"><div><button id="cBack">Tutte le conversazioni</button></div><div><h1 id="cTopic"></h1><p class="sm" id="cWhen" style="margin-top:8px"></p></div>
+      <div class="row"><button class="sun" id="cMore">Continua a raccontare</button><button id="cRen">Rinomina</button></div>
+      <form class="ask" id="cRenForm" hidden><label for="cName">Come si chiama questa conversazione?</label><input id="cName" maxlength="60" autocomplete="off"><div class="row"><button class="go">Salva</button><button type="button" id="cRenNo">Lascia così</button></div></form></div></header>
+    <section class="band"><div class="in"><div class="ans" id="log" aria-live="polite"></div><div id="cJob"></div></div></section>
+    <section class="band mist"><div class="in"><form class="ask" id="cForm"><label for="cText">E poi?</label><textarea id="cText" placeholder="Com'è andata? Cosa vuoi chiedere?"></textarea><div class="row sp"><button type="button" data-mic="cText" hidden><span>Detta</span></button><button class="go" id="cSend">Continua a raccontare</button></div><small data-michint></small></form>
+      <div class="row"><button id="cBack2">Tutte le conversazioni</button><button id="cNew">Nuova conversazione</button></div></div></section></div>
 </div>
 
 <div id="v-metodo" data-view hidden>
@@ -84,17 +96,18 @@
 </div>
 
 <div id="v-note" data-view hidden>
-  <header class="band lila"><div class="in"><h1>Solo per te</h1><p>Cosa ti ha toccato oggi, cosa ti ha fatto arrabbiare, cosa ti ha fatto ridere?</p>
+  <header class="band lila"><div class="in"><h1>Solo per te</h1><p>Cosa ti ha toccato oggi, cosa ti ha fatto arrabbiare, cosa ti ha fatto ridere?</p><p class="sync" id="syncLine" role="status"></p>
     <div class="ask"><div class="row" id="noteSeg"><button data-v="nota" aria-pressed="true">Nota</button><button data-v="rito" aria-pressed="false">Festeggiare e rimpiangere</button></div>
       <form id="noteForm" class="stack"><textarea id="noteText" aria-label="Nuova nota" placeholder="Oggi mi sono accorto che …"></textarea><div class="row sp"><button type="button" data-mic="noteText" hidden><span>Detta</span></button><button class="go">Salva la nota</button></div></form>
       <form id="ritoForm" class="stack" hidden><label for="ritoF">Cosa festeggio oggi?</label><small>Un bisogno sazio, tuo o di qualcuno. Anche minuscolo.</small><textarea id="ritoF" style="min-height:84px"></textarea><label for="ritoR">Cosa rimpiango?</label><small>Con dolcezza. Cosa cercavi, in quel momento?</small><textarea id="ritoR" style="min-height:84px"></textarea><div class="row"><button class="go">Salva la serata</button></div></form></div></div></header>
   <section class="band"><div class="in"><h2>Le tue note</h2><input id="noteSearch" type="search" aria-label="Cerca nelle note" placeholder="Cerca nelle note"><p class="sm" id="noteState" role="status"></p><div id="noteList"></div></div></section>
   <section class="band mist" id="info"><div class="in"><h2>Dove sono i tuoi dati</h2><p><b id="infoState"></b></p>
-    <div class="box" id="install"><h3>Prima cosa: mettila sulla schermata Home</h3><p>iPhone: in Safari tocca Condividi, poi «Aggiungi alla schermata Home». Android: menu di Chrome, poi «Aggiungi a schermata Home». Fallo prima di scrivere le note e apri l'app sempre da lì. Altrimenti il telefono può svuotare la memoria dopo qualche giorno.</p></div>
-    <p>Note, profili, bisogni segnati, frasi salvate e parole imparate restano nella memoria di questo browser. Telefono e computer hanno quindi contenuti separati. Se cancelli i dati del browser, spariscono. Chi usa questo telefono sbloccato può leggere tutto.</p>
+    <div class="box" id="install" data-only="ext"><h3>Prima cosa: mettila sulla schermata Home</h3><p>iPhone: in Safari tocca Condividi, poi «Aggiungi alla schermata Home». Android: menu di Chrome, poi «Aggiungi a schermata Home». Fallo prima di scrivere le note e apri l'app sempre da lì. Altrimenti il telefono può svuotare la memoria dopo qualche giorno.</p></div>
+    <div class="stack" data-only="claude"><p>Conversazioni, note, profili, bisogni segnati e frasi salvate stanno nello spazio privato del tuo account Claude, legato a questa app. Ogni messaggio e ogni nota è salvato da solo, così telefono e computer non si cancellano a vicenda.</p><p>Chi usa lo stesso account vede le stesse cose. Quando chiedi un consiglio, a Claude arrivano quella conversazione, i profili e i bisogni segnati oggi. Con «In tedesco» arriva solo la frase da tradurre. Le note restano fuori. I testi che stai ancora scrivendo restano sul dispositivo.</p></div>
+    <div class="stack" data-only="ext"><p>Conversazioni, note, profili, bisogni segnati, frasi salvate e parole imparate restano nella memoria di questo browser. Telefono e computer hanno quindi contenuti separati. Se cancelli i dati del browser, spariscono. Chi usa questo telefono sbloccato può leggere tutto.</p>
     <p>L'app è una pagina su GitHub: GitHub vede che la pagina viene aperta, come ogni sito. Quello che scrivi resta qui. A Claude arriva qualcosa solo se copi tu la domanda e la incolli. Se usi «Detta», la voce passa dal servizio di riconoscimento del tuo browser.</p>
     <p>Salva una copia ogni tanto. Serve anche per spostare tutto su un altro dispositivo. Il file si legge senza password: tienilo al sicuro.</p>
-    <div class="row"><button class="go" id="backup">Salva una copia</button><label class="lb" for="restore">Recupera da un file</label><input type="file" id="restore" accept=".json,application/json"></div></div></section>
+    <div class="row"><button class="go" id="backup">Salva una copia</button><label class="lb" for="restore">Recupera da un file</label><input type="file" id="restore" accept=".json,application/json"></div></div></div></section>
 </div>
 <footer class="band foot"><div class="in"><p class="sm">App privata di famiglia. Si ispira alla Comunicazione Nonviolenta di Marshall Rosenberg e al concetto LilaLiebe® di Kathy Weber. Non è una sua offerta. I consigli sono stati scritti con una IA, possono sbagliare e non sostituiscono una terapia.</p><div class="row"><button class="bare" id="footNum">Numeri di aiuto</button><button class="bare" id="footInfo">Dove sono i miei dati?</button></div></div></footer>
 </main>
@@ -104,13 +117,13 @@
 <dialog id="nums" aria-label="Numeri di aiuto"><div><div class="row sp"><h2>Numeri di aiuto</h2><button data-close>Chiudi</button></div><p>Prima la sicurezza, poi le parole. Se c'è pericolo adesso, chiama il 112. Se il tocco sul numero non parte, digitalo sul telefono.</p><div id="numList"></div><small>Numeri verificati il 31 dicembre 2026 sui siti ufficiali.</small></div></dialog>
 <dialog id="edit" aria-label="Modifica nota"><div><div class="row sp"><h2>Modifica</h2><button data-close>Chiudi</button></div><textarea id="editText" style="min-height:220px" aria-label="Testo della nota"></textarea><div class="row"><button class="go" id="editSave">Salva</button></div></div></dialog>
 
-<script src="data.js?v=10"></script>
-<script src="tedesco.js?v=10"></script>
-<script src="situazioni.js?v=10"></script>
-<script src="situazioni2.js?v=10"></script>
-<script src="perche.js?v=10"></script>
-<script src="fasi.js?v=10"></script>
-<script src="app.js?v=10"></script>
-<script src="metodo.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="tedesco.js?v=11"></script>
+<script src="situazioni.js?v=11"></script>
+<script src="situazioni2.js?v=11"></script>
+<script src="perche.js?v=11"></script>
+<script src="fasi.js?v=11"></script>
+<script src="app.js?v=11"></script>
+<script src="metodo.js?v=11"></script>
 </body>
 </html>
