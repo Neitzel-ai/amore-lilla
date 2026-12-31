@@ -34,7 +34,7 @@ $("mDeep").append(...DEEP.map(([t, ps]) => el("details", {}, el("summary", {}, t
     const good = pickd === s[2];
     box.replaceChildren(el("small", {}, `Passo ${i + 1} di ${TRY.length}`), el("p", { class: "big" }, s[0]),
       el("div", { class: "stack" }, s[1].map((x, j) => el("button", { class: pickd != null && j === s[2] ? "n3" : "", disabled: pickd != null, onclick: () => { if (j === s[2]) beep([523, 784], .09); else thump(); draw(j); } }, x))),
-      ...(pickd == null ? [] : [el("p", {}, el("b", {}, good ? "Centro. " : "Quasi. "), s[3]), el("div", {}, el("button", { class: "go", onclick: () => { i++; if (i === TRY.length) takeoff(() => draw()); else draw(); } }, i === TRY.length - 1 ? "Decolla" : "Avanti"))]));
+      ...(pickd == null ? [] : [el("p", {}, el("b", {}, good ? "Centro. " : "Quasi. "), s[3]), el("div", {}, el("button", { class: "go", onclick: () => { i++; if (i === TRY.length) takeoff(() => draw()); else draw(); } }, i === TRY.length - 1 ? "Finito!" : "Avanti"))]));
   };
   draw();
 }

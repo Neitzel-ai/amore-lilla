@@ -94,7 +94,7 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff;border-radius:18px;wi
 .pl{font:900 44px/1 Impact,"Arial Black",system-ui,sans-serif;fill:var(--sun);stroke:#12181b;stroke-width:5px;paint-order:stroke}.scene svg{display:block;width:100%;height:clamp(146px,20vw,210px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .scene:focus-visible{border-radius:12px}
 .scorer{display:flex;gap:6px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.lila .scorer button{background:none;color:#fff;border-color:#64747b}
-#fly{position:fixed;z-index:20;top:34%;left:0;width:240px;height:110px;pointer-events:none}
+#fly{position:fixed;z-index:20;top:0;left:0;pointer-events:none;will-change:transform}#fly svg{display:block;overflow:visible;filter:none}#fly .spin{transform-origin:116px 17px;animation:sp .09s linear infinite alternate}#fly .fl{animation:fk .16s linear infinite alternate}@keyframes sp{to{transform:scaleX(.25)}}@keyframes fk{to{opacity:.45}}
 .brief{background:var(--head);color:#fff;border-radius:18px;padding:18px 18px 8px;display:grid;gap:0}.ans .brief h3{color:var(--sun);font-size:16px;letter-spacing:0}.brief h2{margin-bottom:8px}
 .brief .ln{border-top:1px solid #41515a;padding:12px 0;display:grid;gap:4px;font-size:18px;line-height:1.4}.brief .ln q{font-weight:750;font-size:21px;line-height:1.3;quotes:"«" "»"}
 .brief .de{border-color:#41515a}.brief .de .fr{color:#fff}.brief .star[aria-pressed=true]{background:var(--sun);color:var(--ink)}.brief .star[aria-pressed=true] svg{fill:var(--ink);stroke:var(--ink)}

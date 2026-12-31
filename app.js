@@ -785,19 +785,37 @@ const audio = () => { if (!sndOn) return null; try { ac ??= new (window.AudioCon
 const env = (c, v, len) => { const g = c.createGain(), n = c.currentTime; g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(v, n + Math.min(.06, len / 3)); g.gain.exponentialRampToValueAtTime(.0001, n + len); g.connect(c.destination); return g; };
 const tone = (c, type, a, b, len, v, at = 0) => { const o = c.createOscillator(), g = c.createGain(), n = c.currentTime + at; o.type = type; o.frequency.setValueAtTime(a, n); o.frequency.exponentialRampToValueAtTime(b, n + len); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + len); o.connect(g).connect(c.destination); o.start(n); o.stop(n + len); };
 const beep = (f, len) => { const c = audio(); if (c) f.forEach((x, i) => tone(c, "triangle", x, x, len, .14, i * len)); };
-const engine = () => {
-  const c = audio(); if (!c) return; const len = 1.1, out = env(c, .16, len), f = c.createBiquadFilter(), n = c.currentTime; f.type = "lowpass"; f.frequency.setValueAtTime(500, n); f.frequency.linearRampToValueAtTime(1700, n + .5); f.frequency.linearRampToValueAtTime(300, n + len); f.connect(out);
-  for (const d of [1, 1.51]) { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(75 * d, n); o.frequency.linearRampToValueAtTime(150 * d, n + .5); o.frequency.linearRampToValueAtTime(95 * d, n + len); o.connect(f); o.start(n); o.stop(n + len); }
+const noise = (c, len, v, from, to, at = 0) => { const n = c.currentTime + at, b = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.setValueAtTime(from, n); f.frequency.exponentialRampToValueAtTime(to, n + len); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + len); s.connect(f).connect(g).connect(c.destination); s.start(n); };
+const each = (n, step, f) => { for (let k = 0; k < n; k++) f(k * step, k); };
+const NOISES = {
+  elicottero: c => each(16, .085, a => noise(c, .07, .3, 500, 160, a)),
+  razzo: c => { noise(c, 1.2, .3, 200, 2200); tone(c, "sawtooth", 60, 240, 1.1, .05); },
+  vespa: c => { tone(c, "sawtooth", 110, 190, .5, .07); tone(c, "sawtooth", 150, 240, .7, .07, .5); each(2, .16, a => tone(c, "square", 620, 620, .11, .05, .35 + a)); },
+  trattore: c => each(13, .13, (a, k) => tone(c, "square", k % 2 ? 62 : 74, 40, .1, .12, a)),
+  ufo: c => { each(5, .2, (a, k) => tone(c, "sine", k % 2 ? 900 : 480, k % 2 ? 480 : 900, .2, .1, a)); tone(c, "sawtooth", 190, 120, .5, .06, 1); },
+  treno: c => { [660, 830].forEach(f => { tone(c, "triangle", f, f * .97, .28, .09); tone(c, "triangle", f, f * .9, .55, .09, .36); }); each(8, .14, a => noise(c, .09, .18, 900, 400, .4 + a)); },
+  pallone: c => [.25, .75, 1.22].forEach((a, k) => tone(c, "sine", 210 - k * 15, 70, .16, .3 - k * .06, a)),
+  dinosauro: c => { [.1, .55, 1, 1.45].forEach(a => tone(c, "sine", 90, 34, .22, .35, a)); tone(c, "sawtooth", 170, 60, .7, .09, .3); noise(c, .6, .12, 500, 150, .3); },
+  sottomarino: c => [0, .75].forEach(a => { tone(c, "sine", 1150, 1120, .65, .13, a); tone(c, "sine", 1150, 1120, .4, .04, a + .3); }),
+  papera: c => [.1, .32, .85].forEach(a => { tone(c, "sawtooth", 520, 300, .15, .09, a); tone(c, "square", 780, 430, .13, .03, a); })
 };
 const thump = () => { const c = audio(); if (c) tone(c, "square", 170, 45, .16, .12); };
+// Prima passano tutte e dieci, in ordine sparso; poi si ricomincia, mai due volte la stessa di fila.
+let bag = [], lastShow = ""; try { const b = JSON.parse(localStorage.getItem(KEY + "~giro")) || {}; bag = (b.bag || []).filter(n => SHOW.some(s => s.n === n)); lastShow = b.last || ""; } catch {}
+const nextShow = () => {
+  if (!bag.length) { bag = SHOW.map(s => s.n).sort(() => Math.random() - .5); if (bag.at(-1) === lastShow) bag.unshift(bag.pop()); }
+  lastShow = bag.pop(); try { localStorage.setItem(KEY + "~giro", JSON.stringify({ bag, last: lastShow })); } catch {}
+  return SHOW.find(s => s.n === lastShow);
+};
 let flying = false;
 const takeoff = then => {
-  if (flying) return; hush(); engine();
+  if (flying) return then(); hush(); const s = nextShow(), c = audio(); if (c) try { NOISES[s.n](c); } catch {}
   if (calm.matches || !document.body.animate) return then();
-  flying = true; const d = el("div", { id: "fly", "aria-hidden": "true" }); d.innerHTML = '<svg viewBox="0 0 240 110" width="240" height="110"><use href="#plane"/></svg>'; document.body.append(d);
-  const w = innerWidth, a = d.animate([{ transform: "translate(-260px,60px) rotate(-4deg)" }, { transform: `translate(${w / 2 - 120}px,-10px) rotate(-10deg)`, offset: .5 }, { transform: `translate(${w + 40}px,-150px) rotate(-16deg)` }], { duration: 1000, easing: "ease-in" });
-  let ran = false; const run = () => { if (!ran) { ran = true; flying = false; then(); } };
-  setTimeout(run, 600); a.onfinish = a.oncancel = () => { d.remove(); run(); }; setTimeout(() => { d.remove(); run(); }, 1400);
+  flying = true; const wide = s.w || 200, vb = s.box || "0 0 200 142", d = el("div", { id: "fly", "aria-hidden": "true", "data-n": s.n });
+  d.innerHTML = `<svg viewBox="${vb}" width="${wide}" height="${Math.round(wide * vb.split(" ")[3] / vb.split(" ")[2])}">${s.svg}</svg>`; document.body.append(d);
+  const a = d.animate(s.kf(innerWidth, innerHeight).map(transform => ({ transform })), { duration: s.ms, easing: "linear" });
+  let ran = false; const run = () => { if (!ran) { ran = true; then(); } }, end = () => { d.remove(); flying = false; run(); };
+  setTimeout(run, 700); a.onfinish = a.oncancel = end; setTimeout(end, s.ms + 400);
 };
 {
   let px = -100, py = 14, tx = 30, dir = 1, sock = null, hits = 0, loop = 0, last = 0, seen = true, raf = 0;
