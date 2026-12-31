@@ -103,3 +103,4 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff;border-radius:18px;wi
 @media(hover:hover){.how:hover{background:#2b383f}}
 #mTry .stack button{justify-content:flex-start;text-align:left;padding:11px 16px}#mTry button[disabled]{opacity:1}
 .lila .brief{background:#12181b}.lila .brief h3{color:var(--sun);font-size:16px}
+.who{margin:0;display:grid;gap:6px;justify-items:start}.who img{display:block;width:min(100%,300px);aspect-ratio:1;object-fit:cover;object-position:50% 0;background:#fff;border-radius:18px;box-shadow:0 8px 0 var(--mid)}.who figcaption{font-size:14px;color:#c9d2d0;margin-top:10px}
