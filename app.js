@@ -30,7 +30,7 @@ $$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d 
 
 /* ---------- memoria: solo in questo browser, una voce per ogni cosa ---------- */
 const S = {}, KEY = "amore-lilla/";
-const LISTS = { notes: () => drawNotes(), profiles: () => { fillProfiles(); drawPerson(); drawPhases(); hello(); }, checks: () => { drawNeeds(); drawOverview(); drawSum(); }, saved: () => drawPhrases(), lessons: () => fillLessons(), vocab: () => drawVoc(), prefs: () => drawPref() };
+const LISTS = { notes: () => drawNotes(), profiles: () => { fillProfiles(); drawPerson(); drawPhases(); hello(); drawBrowse(); }, checks: () => { drawNeeds(); drawOverview(); drawSum(); }, saved: () => drawPhrases(), lessons: () => fillLessons(), vocab: () => drawVoc(), prefs: () => drawPref() };
 let mode = "db";
 try { localStorage.setItem(KEY + "test", "1"); localStorage.removeItem(KEY + "test"); } catch { mode = "mem"; }
 const load = () => {
@@ -259,7 +259,7 @@ const drawQuiz = chosen => {
 $("quizSeg").onclick = e => { const b = e.target.closest("button"); if (b) startQuiz(b.dataset.v); };
 
 /* ---------- note ---------- */
-const kinds = { nota: "Nota", rito: "Rito della sera", consiglio: "Consiglio" };
+const kinds = { nota: "Nota", rito: "Rito della sera", consiglio: "Consiglio", bimbo: "Il bambino che ero" };
 $("noteSeg").onclick = e => { const v = e.target.closest("button")?.dataset.v; if (!v) return; press($("noteSeg"), v); $("noteForm").hidden = v !== "nota"; $("ritoForm").hidden = v !== "rito"; };
 const addNote = async (kind, text, btn) => {
   if (btn) btn.disabled = true;
@@ -335,28 +335,38 @@ const sayRow = s => {
 const sayParts = s => {
   const f = phaseOf(ageOf(prof("figlio").birth));
   if (s.d) return [["", s.d]];
-  if (f && (f < 3 || !s.g.length)) return [["", s.p]];
-  if (f) return [["", s.g]];
-  return [["Se è piccolo", s.p], ["Dai sei anni in su", s.g]].filter(x => x[1].length);
+  const p = s.p || [], g = s.g || [];
+  if (!p.length || !g.length) return [["", p.length ? p : g]];
+  return f ? [["", f < 3 ? p : g]] : [["Se è piccolo", p], ["Dai sei anni in su", g]];
 };
-const adviceText = s => ["Ti vedo", s.v, "Cosa può esserci dietro", s.o, "E tu?", s.e, "Come può andare bene per tutti", s.s, "Cosa puoi dire", ...sayParts(s).flatMap(([t, l]) => [t, ...l.map(x => parseSay(x).it)]), "Il tuo prossimo piccolo passo", s.x].filter(Boolean);
-const HEADS = /^(Ti vedo|Cosa può esserci dietro|E tu\?|Come può andare bene per tutti|Cosa puoi dire|Il tuo prossimo piccolo passo|Se è piccolo|Dai sei anni in su)$/;
+const lvOf = s => NEEDS[s.b[0]].level;
+const compass = s => {
+  const l = LEVELS[lvOf(s) - 1], a = phaseOf(ageOf(prof("figlio").birth)), who = prof("figlio").name || "Tuo figlio";
+  const ph = s.w !== "figlio" ? "" : a ? `${who} è qui: ${LEVELS[a - 1].phase.toLowerCase()} (${LEVELS[a - 1].age}).` : s.f.length < 4 ? `Capita spesso qui: ${[...s.f].map(n => LEVELS[n - 1].age).join(", ")}.` : "Capita a ogni età.";
+  return [ph, `Forse chiama: ${s.b.map(b => NEEDS[b].name.toLowerCase()).join(" e ")}. Livello ${l.name}.`, `Tocca a te: ${COMPASS[s.w][lvOf(s) - 1]}`].filter(Boolean);
+};
+const innerQ = s => { const q = INNER[lvOf(s) - 1].q; return q[s.t.length % q.length]; };
+const adviceText = s => ["La bussola", ...compass(s), "Ti vedo", s.v, "Cosa può esserci dietro", s.o, "E tu?", s.e, "Come può andare bene per tutti", s.s, "Cosa puoi dire", ...sayParts(s).flatMap(([t, l]) => [t, ...l.map(x => parseSay(x).it)]), "Il tuo prossimo piccolo passo", s.x, "Il bambino che eri", innerQ(s)].filter(Boolean);
+const HEADS = /^(La bussola|Il bambino che eri|Ti vedo|Cosa può esserci dietro|E tu\?|Come può andare bene per tutti|Cosa puoi dire|Il tuo prossimo piccolo passo|Se è piccolo|Dai sei anni in su)$/;
 const renderAdvice = (s, asked) => {
   const save = el("button", { class: "btn small", onclick: async () => { if (await addNote("consiglio", [asked || s.t, "", ...adviceText(s)].join("\n"))) { save.textContent = "Salvato"; save.disabled = true; } } }, "Salva nelle note");
   return el("div", { class: "ans", id: "advice" }, el("h2", {}, s.t),
+    el("div", { class: "compass" }, el("span", { class: `lvn l${lvOf(s)}`, "aria-hidden": "true" }, String(lvOf(s))), el("div", {}, el("h3", {}, "La bussola"), compass(s).map(t => el("p", {}, t)))),
     [["Ti vedo", s.v], ["Cosa può esserci dietro", s.o], ["E tu?", s.e], ["Come può andare bene per tutti", s.s]].map(([h, t]) => el("div", {}, el("h3", {}, h), el("p", {}, t))),
     el("div", {}, el("h3", {}, "Cosa puoi dire"), sayParts(s).map(([t, l]) => [t && el("p", { class: "hint", style: "margin-top:10px" }, t), ...l.map(sayRow)])),
     el("div", { class: "step" }, el("h3", {}, "Il tuo prossimo piccolo passo"), el("p", {}, s.x)),
+    el("div", { class: "lilla" }, el("h3", {}, "Il bambino che eri"), el("p", {}, innerQ(s)), el("div", {}, el("button", { class: "btn small", style: "background:#fff", onclick: () => { inLv = lvOf(s); drawInner(); go("noi", false); $("inner").scrollIntoView(); } }, "Fermati un momento qui"))),
     el("div", { class: "row" }, speakBtn(() => adviceText(s).map(l => HEADS.test(l) ? l.replace(/\?$/, "") + (l.endsWith("?") ? "?" : ".") : l).join("\n")), save));
 };
-const STOP = new Set("che con per una uno gli del dei della delle sono come quando dopo prima anche cosa questo questa stata stato fatto fare molto poco tutto tutti non vuole voglio vuoi andare vado via mai sempre niente faccio figlio figli figlia dice suo sua mio mia mie miei nel nella alla allo dal dalla sul sulla".split(" "));
+const STOP = new Set("che con per una uno gli del dei della delle sono come quando dopo prima anche cosa questo questa stata stato fatto fare molto poco tutto tutti non vuole voglio vuoi andare vado via mai sempre niente nessuno faccio figlio figli figlia dice suo sua mio mia mie miei nel nella alla allo dal dalla sul sulla".split(" "));
 SITUATIONS.forEach(s => { s.keys = s.k.split(" ").filter(Boolean).map(norm); s.words = norm(s.t); });
 const words = t => norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w));
 const score = (s, ws) => {
   let n = 0; const hit = new Set();
   for (const w of ws) for (const k of s.keys) if (!STOP.has(k) && k.length > 2 && !hit.has(k) && (w.startsWith(k) || (w.length > 4 && k.startsWith(w)))) { hit.add(k); n += k.length > 4 ? 3 : 1.5; }
   for (const w of new Set(ws)) if (w.length > 4 && s.words.includes(w.slice(0, -1))) n += 2;
-  return n && n + (s.w === about ? 2 : 0);
+  const a = s.w === "figlio" && phaseOf(ageOf(prof("figlio").birth));
+  return n && n + (s.w === about ? 2 : 0) - (a && !s.f.includes(a) ? 2 : 0);
 };
 let about = "figlio";
 const sitBtn = (s, asked) => el("button", { class: "sit", onclick: () => showSit(s, asked) }, s.t);
@@ -366,7 +376,22 @@ const showSit = (s, asked, more = []) => {
   hush(); $("chat").replaceChildren(...[asked && el("div", { class: "mine" }, asked), renderAdvice(s, asked), others(more.filter(x => x !== s), asked, "Oppure intendevi"), claudeFor(asked || s.t)].filter(Boolean));
   $("restart").hidden = false; $("chat").firstChild.scrollIntoView({ block: "start" });
 };
-const drawBrowse = () => $("browse").replaceChildren(...SITUATIONS.filter(s => s.w === about).map(s => sitBtn(s, "")));
+let allAges = false;
+const drawBrowse = () => {
+  const a = about === "figlio" ? phaseOf(ageOf(prof("figlio").birth)) : null;
+  const all = SITUATIONS.filter(s => s.w === about), list = all.filter(s => !a || allAges || s.f.includes(a));
+  const box = el("input", { type: "checkbox", id: "allAges", onchange: e => { allAges = e.target.checked; drawBrowse(); } }); box.checked = allAges;
+  $("browse").replaceChildren(el("p", {}, `${list.length} consigli, ordinati per il bisogno che chiama.`),
+    a ? el("label", { class: "tick", for: "allAges" }, box, "Mostra tutte le età") : "",
+    el("div", {}, LEVELS.map((l, i) => { const x = list.filter(s => lvOf(s) === l.n); return x.length ? el("details", { open: i === (a || 2) - 1 }, el("summary", {}, el("span", { class: `lvn l${l.n}`, "aria-hidden": "true" }, String(l.n)), el("span", {}, l.name, el("small", {}, x.length === 1 ? "1 consiglio" : `${x.length} consigli`))), el("div", { class: "sits" }, x.map(s => sitBtn(s, "")))) : null; })));
+};
+let inLv = 3;
+const drawInner = () => {
+  const d = INNER[inLv - 1]; press($("innerLv"), String(inLv));
+  $("innerOut").replaceChildren(...d.q.map(q => el("p", {}, q)), el("h3", {}, "Cosa puoi dirgli oggi"), ...d.say.map(t => el("div", { class: "say" }, `«${t}»`)));
+};
+$("innerLv").append(...LEVELS.map(l => el("button", { "data-v": String(l.n), onclick: () => { inLv = l.n; drawInner(); } }, l.name)));
+$("innerForm").onsubmit = async e => { e.preventDefault(); const f = $("innerText"), t = f.value.trim(); if (!t) return f.focus(); if (await addNote("bimbo", t, e.submitter)) f.value = ""; };
 $("about").onclick = e => { const v = e.target.closest("button")?.dataset.v; if (v) { about = v; press($("about"), v); drawBrowse(); } };
 $("askForm").onsubmit = e => {
   e.preventDefault(); const t = $("q").value.trim(); if (!t) return $("q").focus();
@@ -480,7 +505,7 @@ const drawVoc = () => {
 };
 
 /* ---------- avvio ---------- */
-drawPerson(); drawNeeds(); drawSum(); drawOverview(); fillProfiles(); drawPhases(); drawPhrases(); fillLessons(); drawNotes(); startQuiz("oss"); drawVoc(); drawPref(); hello(); drawBrowse(); showState(); setupVoice();
+drawPerson(); drawNeeds(); drawSum(); drawOverview(); fillProfiles(); drawPhases(); drawPhrases(); fillLessons(); drawNotes(); startQuiz("oss"); drawVoc(); drawPref(); hello(); drawBrowse(); drawInner(); showState(); setupVoice();
 go(location.hash.slice(1) || "consiglio", false);
 $("install").hidden = matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
 navigator.storage?.persist?.().catch(() => {});

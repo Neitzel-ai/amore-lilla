@@ -1,5 +1,5 @@
 // Prima la rete, poi la copia: aggiornamenti subito, e funziona anche senza campo.
-const C = "amore-lilla-1", F = ["./", "index.html", "data.js", "tedesco.js", "situazioni.js", "app.js", "manifest.webmanifest", "icon-512.png"];
+const C = "amore-lilla-2", F = ["./", "index.html", "data.js", "tedesco.js", "situazioni.js", "situazioni2.js", "app.js", "manifest.webmanifest", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("amore-lilla-") && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

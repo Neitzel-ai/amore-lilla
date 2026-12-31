@@ -112,6 +112,7 @@ summary small{display:block;font-weight:400;font-size:15px;color:#5d4579}
 .node .de,.node .debtn{display:none}
 .tick{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.tick input{width:26px;height:26px;min-height:0;padding:0;flex:none;accent-color:var(--deep)}
 #vocList .tick{border-top:1px solid var(--line);font-weight:500;padding:6px 0}#vocList .tick span{flex:1}
+ol{margin:0;padding-left:1.4em}ol li{padding:3px 0;font-weight:600}.compass{display:flex;gap:14px;background:var(--soft);border-radius:18px;padding:15px}.compass p{margin-top:4px}.lilla .say{background:#fff}
 .sits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}.sit{min-height:52px;padding:10px 16px;border-radius:14px;background:var(--soft);font-weight:600;text-align:left;line-height:1.3}
 .lilla{background:var(--soft);border-radius:20px;padding:18px;display:grid;gap:12px}
 .q{font-size:22px;line-height:1.3;min-height:3.2em;display:grid;align-items:center}
@@ -163,7 +164,7 @@ dialog>div{padding:20px;display:grid;gap:15px}
     </form>
     <div class="stack ans" id="chat" aria-live="polite"></div>
     <button class="btn wide" id="restart" style="margin-top:14px" hidden>Ricomincia da capo</button>
-    <section class="block"><h2>Oppure scegli</h2><div class="sits" id="browse"></div></section>
+    <section class="block"><h2>La biblioteca</h2><div id="browse"></div></section>
   </div>
 </div>
 
@@ -177,6 +178,8 @@ dialog>div{padding:20px;display:grid;gap:15px}
       <label for="solText">Di che momento parliamo? <small>Facoltativo</small></label><input id="solText" placeholder="La sera, tra cena e nanna">
       <button class="btn main wide" id="solBtn">Troviamo una soluzione per tutti</button></div><div class="ans" id="solOut" aria-live="polite"></div></section>
     <section class="block"><h2>Dal sentimento al bisogno</h2><p>Come stai? Tocca la parola più vicina.</p><div class="chips" id="feel"></div><div id="feelOut" aria-live="polite"></div></section>
+    <section class="block" id="inner"><h2>Il bambino che eri</h2><p>Quando qualcosa ti fa scattare, a volte risponde il bimbo di allora. Scegli un piano, leggi piano, ascolta cosa arriva.</p><div class="chips" id="innerLv"></div><div class="lilla" id="innerOut" aria-live="polite"></div>
+      <form id="innerForm" class="stack" style="padding-top:0"><label for="innerText">Cosa ti torna in mente?</label><textarea id="innerText"></textarea><div class="row"><button type="button" class="btn" data-mic="innerText" hidden><svg class="i"><use href="#mic"/></svg><span>Detta</span></button><button class="btn main grow">Salva nelle note</button></div></form><p class="hint">Se arrivano ricordi pesanti, fermati. Parlane con una persona di fiducia o con un professionista.</p></section>
     <section class="block"><h2>Cosa manca più spesso</h2><p class="hint">Gli ultimi 30 giorni, per la persona scelta sopra.</p><div id="overview" class="stack" style="padding-top:0"></div></section>
     <section class="block"><h2>I nostri profili</h2><p>Più racconti, più il consiglio calza.</p><div id="profiles"></div></section>
   </div>
@@ -184,7 +187,7 @@ dialog>div{padding:20px;display:grid;gap:15px}
 
 <div id="v-fasi" data-view hidden>
   <div class="hero"><div class="wrap"><h1>Fasi</h1><p>Tutti i bisogni ci sono a ogni età. Crescendo si sposta solo il peso.</p></div></div>
-  <div class="wrap"><div class="stack" id="phases" style="gap:0"></div></div>
+  <div class="wrap"><div class="stack"><div class="lilla"><h2>Tre domande bastano</h2><ol><li>In che fase è?</li><li>Quale bisogno chiama, adesso?</li><li>Cosa tocca a me: cura, guida, amore o stima?</li></ol><p>Le radici vengono prima dei fiori: se manca il sonno, parlare di rispetto serve a poco.</p></div></div><div class="stack" id="phases" style="gap:0"></div></div>
 </div>
 
 <div id="v-parole" data-view hidden>
@@ -242,6 +245,7 @@ dialog>div{padding:20px;display:grid;gap:15px}
 <script src="data.js"></script>
 <script src="tedesco.js"></script>
 <script src="situazioni.js"></script>
+<script src="situazioni2.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
