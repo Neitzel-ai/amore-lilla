@@ -553,7 +553,7 @@ const takeoff = then => {
   const hit = () => { hits++; loop = 1; sock = null; beep([523, 659, 784], .08); $("score").textContent = hits === 1 ? "Preso! Un calzino consegnato." : hits % 5 ? `Calzini consegnati: ${hits}.` : `${hits} calzini. La lavatrice ti ringrazia.`; };
   const tick = now => {
     raf = 0; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-    px += 62 * dt; if (px > 420) { px = -120; py = 6 + Math.random() * 26; }
+    const half = $("scene").clientWidth / ($("scene").clientHeight || 146) * 73; px += 62 * dt; if (px > 215 + half) { px = 90 - half; py = 6 + Math.random() * 26; }
     tx += dir * 9 * dt; if (tx > 190) dir = -1; if (tx < 40) dir = 1;
     if (loop) loop = Math.max(0, loop - dt * 1.4);
     if (sock) { sock.x += 38 * dt; sock.y -= 130 * dt; sock.r += 420 * dt; if (Math.abs(sock.x - px - 46) < 50 && Math.abs(sock.y - py - 21) < 21) hit(); else if (sock.y < -12) { sock = null; $("score").textContent = "Mancato! Anticipa un po'."; } }
