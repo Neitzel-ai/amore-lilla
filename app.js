@@ -345,17 +345,20 @@ const compass = s => {
   const ph = s.w !== "figlio" ? "" : a ? `${who} è qui: ${LEVELS[a - 1].phase.toLowerCase()} (${LEVELS[a - 1].age}).` : s.f.length < 4 ? `Capita spesso qui: ${[...s.f].map(n => LEVELS[n - 1].age).join(", ")}.` : "Capita a ogni età.";
   return [ph, `Forse chiama: ${s.b.map(b => NEEDS[b].name.toLowerCase()).join(" e ")}. Livello ${l.name}.`, `Tocca a te: ${COMPASS[s.w][lvOf(s) - 1]}`].filter(Boolean);
 };
-const innerQ = s => { const q = INNER[lvOf(s) - 1].q; return q[s.t.length % q.length]; };
-const adviceText = s => ["La bussola", ...compass(s), "Ti vedo", s.v, "Cosa può esserci dietro", s.o, "E tu?", s.e, "Come può andare bene per tutti", s.s, "Cosa puoi dire", ...sayParts(s).flatMap(([t, l]) => [t, ...l.map(x => parseSay(x).it)]), "Il tuo prossimo piccolo passo", s.x, "Il bambino che eri", innerQ(s)].filter(Boolean);
-const HEADS = /^(La bussola|Il bambino che eri|Ti vedo|Cosa può esserci dietro|E tu\?|Come può andare bene per tutti|Cosa puoi dire|Il tuo prossimo piccolo passo|Se è piccolo|Dai sei anni in su)$/;
+const part = ([h, t]) => el("div", {}, el("h3", {}, h), el("p", {}, t));
+const adviceText = s => ["La bussola", ...compass(s), "Ti vedo", s.v, "Cosa può esserci dietro", s.o, "Perché succede", s.y, "E tu?", s.e, "Dove puoi guardarti dentro", s.m, "Come può andare bene per tutti", s.s, "Cosa puoi dire", ...sayParts(s).flatMap(([t, l]) => [t, ...l.map(x => parseSay(x).it)]), "Il tuo prossimo piccolo passo", s.x].filter(Boolean);
+const HEADS = /^(La bussola|Perché succede|Dove puoi guardarti dentro|Ti vedo|Cosa può esserci dietro|E tu\?|Come può andare bene per tutti|Cosa puoi dire|Il tuo prossimo piccolo passo|Se è piccolo|Dai sei anni in su)$/;
 const renderAdvice = (s, asked) => {
   const save = el("button", { class: "btn small", onclick: async () => { if (await addNote("consiglio", [asked || s.t, "", ...adviceText(s)].join("\n"))) { save.textContent = "Salvato"; save.disabled = true; } } }, "Salva nelle note");
   return el("div", { class: "ans", id: "advice" }, el("h2", {}, s.t),
     el("div", { class: "compass" }, el("span", { class: `lvn l${lvOf(s)}`, "aria-hidden": "true" }, String(lvOf(s))), el("div", {}, el("h3", {}, "La bussola"), compass(s).map(t => el("p", {}, t)))),
-    [["Ti vedo", s.v], ["Cosa può esserci dietro", s.o], ["E tu?", s.e], ["Come può andare bene per tutti", s.s]].map(([h, t]) => el("div", {}, el("h3", {}, h), el("p", {}, t))),
+    [["Ti vedo", s.v], ["Cosa può esserci dietro", s.o]].map(part),
+    el("div", { class: "why" }, el("h3", {}, "Perché succede"), el("p", {}, s.y), s.w === "figlio" && el("button", { class: "btn small", style: "background:#fff;margin-top:10px", onclick: () => { go("fasi"); } }, "Di più sulle fasi")),
+    part(["E tu?", s.e]),
+    el("div", { class: "why" }, el("h3", {}, "Dove puoi guardarti dentro"), el("p", {}, s.m), el("button", { class: "btn small", style: "background:#fff;margin-top:10px", onclick: () => { inLv = lvOf(s); drawInner(); go("noi", false); $("inner").scrollIntoView(); } }, "Il bambino che eri")),
+    part(["Come può andare bene per tutti", s.s]),
     el("div", {}, el("h3", {}, "Cosa puoi dire"), sayParts(s).map(([t, l]) => [t && el("p", { class: "hint", style: "margin-top:10px" }, t), ...l.map(sayRow)])),
     el("div", { class: "step" }, el("h3", {}, "Il tuo prossimo piccolo passo"), el("p", {}, s.x)),
-    el("div", { class: "lilla" }, el("h3", {}, "Il bambino che eri"), el("p", {}, innerQ(s)), el("div", {}, el("button", { class: "btn small", style: "background:#fff", onclick: () => { inLv = lvOf(s); drawInner(); go("noi", false); $("inner").scrollIntoView(); } }, "Fermati un momento qui"))),
     el("div", { class: "row" }, speakBtn(() => adviceText(s).map(l => HEADS.test(l) ? l.replace(/\?$/, "") + (l.endsWith("?") ? "?" : ".") : l).join("\n")), save));
 };
 const STOP = new Set("che con per una uno gli del dei della delle sono come quando dopo prima anche cosa questo questa stata stato fatto fare molto poco tutto tutti non vuole voglio vuoi andare vado via mai sempre niente nessuno faccio figlio figli figlia dice suo sua mio mia mie miei nel nella alla allo dal dalla sul sulla".split(" "));
@@ -413,10 +416,12 @@ $("solBtn").onclick = () => {
   const q = ps.map(need), pickd = []; for (let i = 0; pickd.length < 3 && q.some(l => l[i]); i++) for (const l of q) if (l[i] && !pickd.includes(l[i]) && pickd.length < 3) pickd.push(l[i]);
   $("solOut").replaceChildren(
     el("div", {}, el("h3", {}, "Cosa cerca ognuno"), ps.map(p => el("p", {}, `${nameOf(p)}: ${listMarks(o[p])}.`)), el("p", { class: "hint" }, "Per gli altri sono ipotesi tue. Chiedi: «Ci ho preso?»")),
+    pickd.length ? el("div", { class: "why" }, el("h3", {}, "Perché succede"), pickd.map(n => el("p", {}, `${NEEDS[n].name}: ${NEED_WHY[n]}.`)), (a => a ? el("p", {}, `E tuo figlio è nella fase «${LEVELS[a - 1].phase.toLowerCase()}»: qui pesa di più il livello ${LEVELS[a - 1].name}.`) : null)(phaseOf(ageOf(prof("figlio").birth)))) : "",
+    el("div", { class: "why" }, el("h3", {}, "Dove puoi guardarti dentro"), el("p", {}, "Quale di questi bisogni ti irrita di più negli altri? Spesso è uno che a te viene concesso poco.")),
     pickd.length ? el("div", {}, el("h3", { style: "margin-bottom:8px" }, "Idee che tengono dentro tutti"), pickd.map(n => el("div", { class: "say", style: "display:block" }, el("strong", {}, NEEDS[n].name + ". "), IDEAS[n]))) : el("p", {}, "Oggi siete tutti sazi. Godetevela."),
     el("div", {}, el("h3", {}, "Cosa puoi dire"), sayRow("Stasera vorrei che stessimo bene tutti. Di cosa hai voglia tu?|Ich wünsch mir, dass es uns heute Abend allen gut geht. Worauf hast du Lust?|heute Abend=stasera;die Lust=la voglia")),
     el("div", { class: "step" }, el("h3", {}, "Il tuo prossimo piccolo passo"), el("p", {}, "Scegli una sola idea e proponila come invito. Se arriva un no, chiedi cosa andrebbe meglio.")),
-    askCard("Volete un'idea su misura?", () => `${SYSTEM}\n\n${context()}\n\nCOMPITO: trova una soluzione che tenga dentro i bisogni di tutti e tre, con lo stesso peso.${extra ? ` Il momento: ${extra}.` : ""} I bisogni di figlio e compagna sono ipotesi di lui: ricordagli di chiedere. Dai: cosa cerca ognuno, tre idee concrete, due frasi pronte, un piccolo passo. Al massimo 200 parole.`));
+    askCard("Volete un'idea su misura?", () => `${SYSTEM}\n\n${context()}\n\nCOMPITO: trova una soluzione che tenga dentro i bisogni di tutti e tre, con lo stesso peso.${extra ? ` Il momento: ${extra}.` : ""} I bisogni di figlio e compagna sono ipotesi di lui: ricordagli di chiedere. Dai: cosa cerca ognuno, perché questi bisogni si scontrano, dove lui può guardarsi dentro, tre idee concrete, due frasi pronte, un piccolo passo. Al massimo 270 parole.`));
 };
 $("sciBtn").onclick = () => {
   const t = $("sci").value.trim(); if (!t) return $("sci").focus();
@@ -428,11 +433,13 @@ $("sciBtn").onclick = () => {
   if (/\b(devi|dovresti|dovete|bisogna|smettila|basta)\b/.test(g)) tips.push("È un ordine. Che cosa vorresti, di preciso, adesso? E un no ci può stare?");
   if (/\b(sei|siete)\b/.test(g)) tips.push("«Sei…» è un'etichetta. Racconta cosa è successo, come lo vedrebbe una telecamera.");
   if (/\b(ma|pero|comunque)\b/.test(g)) tips.push("Il «ma» cancella quello che c'è prima. Metti un punto.");
+  const inside = "Perché ti brucia proprio questa frase? Forse racconta un bisogno che aspetta da tempo, più vecchio di oggi. Di solito lo sciacallo urla quando la richiesta è rimasta in gola.";
   tips.push("Sotto la rabbia, cosa c'è? Stanchezza, paura, solitudine? E di cosa hai bisogno?");
   out.push(el("div", {}, el("h3", {}, "Cosa ci sento"), tips.map(x => el("p", {}, x))),
+    el("div", { class: "why" }, el("h3", {}, "Dove puoi guardarti dentro"), el("p", {}, inside)),
     el("div", {}, el("h3", { style: "margin-bottom:8px" }, "Comincia così"), ["Quando ho visto …", "Mi sento …, perché per me conta …", "Ti andrebbe di … ? Anche un no va bene."].map(x => el("div", { class: "say" }, `«${x}»`))));
   if (near.length) out.push(el("div", {}, el("h3", {}, "Frasi vicine"), near.map(([, i]) => sayRow(`${PHRASES[i][2]}|${DE[i][0]}|${DE[i][1].map(v => v.join("=")).join(";")}`))));
-  out.push(askCard("La vuoi tradotta parola per parola?", () => `${SYSTEM}\n\n${context()}\n\nCOMPITO: traduci la frase dello sciacallo in giraffa. Di' cosa può esserci sotto (con "forse"), poi due versioni pronte da dire, una breve e una più morbida, e un consiglio prima di dirla. Dai anche la traduzione in tedesco parlato delle due versioni. Al massimo 120 parole.\n\nFRASE DELLO SCIACALLO:\n${t}`));
+  out.push(askCard("La vuoi tradotta parola per parola?", () => `${SYSTEM}\n\n${context()}\n\nCOMPITO: traduci la frase dello sciacallo in giraffa. Di' cosa può esserci sotto (con "forse") e perché esce così, dove lui può guardarsi dentro, poi due versioni pronte da dire, una breve e una più morbida, e un consiglio prima di dirla. Dai anche la traduzione in tedesco parlato delle due versioni. Al massimo 170 parole.\n\nFRASE DELLO SCIACALLO:\n${t}`));
   $("sciOut").replaceChildren(...out);
 };
 
