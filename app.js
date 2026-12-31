@@ -1,0 +1,488 @@
+{
+const $ = id => document.getElementById(id);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// Costruisce elementi: i testi passano sempre da textContent.
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "class") e.className = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...kids.flat(Infinity).filter(x => x != null && x !== false));
+  return e;
+};
+const icon = id => { const t = document.createElement("template"); t.innerHTML = `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`; return t.content.firstChild; };
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const press = (box, v) => $$("button", box).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+
+/* ---------- avvisi e finestre ---------- */
+let toastT;
+const toast = (msg, undo) => {
+  const t = $("toast"), b = t.querySelector("button");
+  t.querySelector("span").textContent = msg; b.hidden = !undo; t.hidden = false;
+  b.onclick = () => { t.hidden = true; undo?.(); };
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, undo ? 9000 : 4500);
+};
+$$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
+
+/* ---------- memoria: solo in questo browser, una voce per ogni cosa ---------- */
+const S = {}, KEY = "amore-lilla/";
+const LISTS = { notes: () => drawNotes(), profiles: () => { fillProfiles(); drawPerson(); drawPhases(); hello(); }, checks: () => { drawNeeds(); drawOverview(); drawSum(); }, saved: () => drawPhrases(), lessons: () => fillLessons(), vocab: () => drawVoc(), prefs: () => drawPref() };
+let mode = "db";
+try { localStorage.setItem(KEY + "test", "1"); localStorage.removeItem(KEY + "test"); } catch { mode = "mem"; }
+const load = () => {
+  for (const k in LISTS) S[k] = { map: new Map(), fresh: true };
+  if (mode !== "db") return;
+  for (let i = 0; i < localStorage.length; i++) {
+    const [, list, id] = localStorage.key(i).split("/");
+    if (!localStorage.key(i).startsWith(KEY) || !S[list] || !id) continue;
+    try { const v = JSON.parse(localStorage.getItem(localStorage.key(i))); if (v && typeof v === "object") S[list].map.set(id, v); } catch {}
+  }
+};
+load();
+const put = async (list, id, data) => { if (mode === "db") localStorage.setItem(KEY + list + "/" + id, JSON.stringify(data)); S[list].map.set(id, data); LISTS[list](); };
+const del = async (list, id) => { if (mode === "db") localStorage.removeItem(KEY + list + "/" + id); S[list].map.delete(id); LISTS[list](); };
+addEventListener("storage", e => { if (!e.key || e.key.startsWith(KEY)) { load(); Object.values(LISTS).forEach(f => f()); } });
+const failed = () => toast("Il salvataggio è saltato. Forse la memoria del browser è piena.");
+const showState = () => {
+  const t = mode === "db" ? "" : "Questo browser blocca la memoria: quello che scrivi resta solo finché tieni aperta la pagina.";
+  $("noteState").textContent = t; $("noteState").hidden = !t;
+  $("infoState").textContent = t || "Tutto quello che scrivi resta su questo dispositivo.";
+  $$("[data-profsave],[data-lessave]").forEach(b => b.disabled = false);
+};
+// Copia di sicurezza
+$("backup").onclick = () => {
+  const out = {}; for (const k in LISTS) out[k] = Object.fromEntries(S[k].map);
+  const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify({ app: "amore-lilla", v: 1, data: out }, null, 1)], { type: "application/json" })), download: `amore-lilla-${dayKey()}.json` });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+$("restore").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (j.app !== "amore-lilla" || !j.data) throw 0;
+    let n = 0;
+    for (const k in LISTS) for (const [id, v] of Object.entries(j.data[k] || {})) if (/^[\w.-]{1,80}$/.test(id) && v && typeof v === "object" && !Array.isArray(v)) { if (mode === "db") localStorage.setItem(KEY + k + "/" + id, JSON.stringify(v)); S[k].map.set(id, v); n++; }
+    Object.values(LISTS).forEach(d => d()); $("info").close(); toast(`Recuperate ${n} voci.`);
+  } catch { toast("Questo file non sembra una copia di Amore Lilla."); }
+};
+
+/* ---------- navigazione ---------- */
+const TABS = [["consiglio", "Consiglio", "M4 5h16v11H10l-5 4v-4H4z"], ["noi", "Noi", "M12 3 21 20H3zM8.200 10.500h7.600M5.800 15h12.400"], ["fasi", "Fasi", "M12 21V10M12 13C7 13 5 10 5 6c4 0 7 2 7 7M12 11c0-5 3-7 7-7 0 5-2 7-7 7"], ["parole", "Parole", "M5 6h14M5 12h14M5 18h8"], ["imparare", "Imparare", "M12 7c-2-2-5-2-8-2v13c3 0 6 0 8 2 2-2 5-2 8-2V5c-3 0-6 0-8 2zM12 7v13"], ["note", "Note", "M6 3h9l4 4v14H6zM9 12h7M9 16h5"]];
+let tab = "consiglio";
+$("nav").innerHTML = TABS.map(([id, n, d]) => `<button data-tab="${id}"><svg class="i" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join("");
+const go = (t, top = true) => {
+  if (!TABS.some(x => x[0] === t)) t = "consiglio";
+  tab = t;
+  $$("[data-view]").forEach(v => v.hidden = v.id !== "v-" + t);
+  $$("#nav button").forEach(b => b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (top) scrollTo(0, 0);
+};
+$("nav").onclick = e => { const b = e.target.closest("button"); if (b) { go(b.dataset.tab); try { history.replaceState(null, "", "#" + b.dataset.tab); } catch {} } };
+addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+/* ---------- profili ---------- */
+const prof = p => S.profiles.map.get(p) || {};
+const ageOf = birth => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(birth || ""); if (!m) return null;
+  const n = new Date(); let y = n.getFullYear() - m[1];
+  if (n.getMonth() + 1 < +m[2] || (n.getMonth() + 1 === +m[2] && n.getDate() < +m[3])) y--;
+  return y < 0 || y > 40 ? null : y;
+};
+const phaseOf = a => a == null ? null : a < 2 ? 1 : a < 6 ? 2 : a < 9 ? 3 : 4;
+const PEOPLE = { io: "Io", figlio: "Figlio", compagna: "Compagna" };
+const nameOf = p => p === "io" ? "Io" : (prof(p).name || PEOPLE[p]);
+const hello = () => { const n = prof("io").name; $("hello").textContent = n ? `Ciao ${n}. Che succede?` : "Ciao. Che succede?"; $$("#about button").forEach(b => b.textContent = nameOf(b.dataset.v)); };
+const FORMS = [["io", "Io"], ["figlio", "Mio figlio o mia figlia"], ["compagna", "La mia compagna"]];
+const dirty = new Set();
+$("profiles").append(...FORMS.map(([p, title]) => el("details", {},
+  el("summary", {}, el("span", {}, title, el("small", { id: `pr-${p}-sum` }))),
+  el("div", {},
+    el("label", { for: `pr-${p}-name` }, "Nome"), el("input", { id: `pr-${p}-name`, "data-p": p, "data-f": "name", autocomplete: "off", maxlength: 40 }),
+    p === "figlio" && [el("label", { for: "pr-figlio-birth" }, "Data di nascita"), el("input", { id: "pr-figlio-birth", type: "date", "data-p": p, "data-f": "birth", max: dayKey() }),
+      el("label", { for: "pr-figlio-sex" }, "Quando ne parlo dico"), el("select", { id: "pr-figlio-sex", "data-p": p, "data-f": "sex" }, el("option", { value: "" }, "Scegli"), el("option", { value: "lui" }, "lui"), el("option", { value: "lei" }, "lei"))],
+    el("label", { for: `pr-${p}-tank` }, p === "io" ? "Cosa mi riempie il serbatoio?" : "Cosa riempie il serbatoio?"), el("textarea", { id: `pr-${p}-tank`, "data-p": p, "data-f": "tank", style: "min-height:84px", placeholder: { io: "Correre, un caffè in silenzio, ridere con lei", figlio: "La lotta sul tappeto, la stessa storia tre volte", compagna: "Mezz'ora da sola, un messaggio a metà giornata" }[p] }),
+    el("label", { for: `pr-${p}-palme` }, p === "io" ? "Cosa mi manda in bestia?" : "Cosa manda in bestia?"), el("textarea", { id: `pr-${p}-palme`, "data-p": p, "data-f": "palme", style: "min-height:84px", placeholder: { io: "Essere interrotto, il rumore dopo cena", figlio: "I cambi improvvisi, le etichette dei vestiti", compagna: "Dover chiedere tutto due volte" }[p] }),
+    el("button", { class: "btn main", "data-profsave": p, disabled: true, onclick: async e => {
+      const b = e.currentTarget, data = {}; $$(`[data-p=${p}]`).forEach(f => data[f.dataset.f] = f.value.trim());
+      b.disabled = true;
+      try { await put("profiles", p, data); dirty.delete(p); toast("Salvato."); } catch (x) { failed(x); }
+      showState();
+    } }, "Salva")))));
+$("profiles").addEventListener("input", e => dirty.add(e.target.dataset.p));
+const fillProfiles = () => {
+  for (const [p] of FORMS) {
+    if (!dirty.has(p)) $$(`[data-p=${p}]`).forEach(f => { const v = prof(p)[f.dataset.f] || ""; if (f.value !== v) f.value = v; });
+    const a = p === "figlio" ? ageOf(prof(p).birth) : null, ph = phaseOf(a);
+    $(`pr-${p}-sum`).textContent = [prof(p).name, a != null && (a === 1 ? "1 anno" : `${a} anni`), ph && LEVELS[ph - 1].phase].filter(Boolean).join(", ") || "Ancora vuoto";
+  }
+};
+
+/* ---------- piramide e bisogni ---------- */
+let level = 2, person = "io";
+{
+  const fills = ["#43206c", "#7a4bb0", "#e3d0f6", "#ffffff"], ink = ["#fff", "#fff", "#2d1449", "#2d1449"];
+  let s = `<path d="M180 186C186 160 172 140 180 104" stroke="#4d7a52" stroke-width="7" fill="none"/><path d="M180 172C204 172 220 158 224 138 198 138 182 150 180 172Z" fill="#6b9c6e"/><path d="M179 164C158 162 146 150 142 134 164 134 178 144 179 164Z" fill="#558559"/><use href="#flower" transform="translate(180 90) scale(.98)"/>`;
+  [4, 3, 2, 1].forEach((n, i) => {
+    const y = 186 + i * 55, h = 50, w = v => 70 + (v - 186) * .45, a = w(y), b = w(y + h);
+    s += `<g class="lv" role="button" tabindex="0" data-n="${n}" aria-label="${LEVELS[n - 1].name}, ${LEVELS[n - 1].age}"><path d="M${180 - a} ${y}H${180 + a}L${180 + b} ${y + h}H${180 - b}Z" fill="${fills[n - 1]}" stroke="${fills[n - 1]}" stroke-width="4" stroke-linejoin="round"/><text x="180" y="${y + 23}" fill="${ink[n - 1]}">${LEVELS[n - 1].name}</text><text class="a" x="180" y="${y + 41}" fill="${ink[n - 1]}">${LEVELS[n - 1].age} · ${LEVELS[n - 1].role}</text></g>`;
+  });
+  $("pyr").innerHTML = s;
+}
+const pick = e => { const g = e.target.closest(".lv"); if (!g) return; level = +g.dataset.n; drawNeeds(); };
+$("pyr").onclick = e => { pick(e); if (e.target.closest(".lv")) $("person").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
+$("pyr").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } };
+const markOf = (p, n) => S.checks.map.get(`${dayKey()}.${p}.${n}`)?.s;
+const mark = (p, n, s) => {
+  const id = `${dayKey()}.${p}.${n}`;
+  return (markOf(p, n) === s ? del("checks", id) : put("checks", id, { d: dayKey(), p, n, s })).catch(failed);
+};
+const MARKS = [["manca", "manca"], ["cosi", "così così"], ["sazio", "sazio"]];
+const drawPerson = () => {
+  $("person").replaceChildren(...Object.keys(PEOPLE).map(p => el("button", { "data-v": p, "aria-pressed": String(p === person), onclick: () => { person = p; press($("person"), p); drawNeeds(); drawOverview(); } }, nameOf(p))));
+};
+const drawNeeds = () => {
+  const l = LEVELS[level - 1];
+  $$("#pyr .lv").forEach(g => g.setAttribute("aria-pressed", +g.dataset.n === level));
+  $("lvTitle").textContent = l.name; $("lvIntro").textContent = l.intro;
+  const box = $("needs");
+  if (box.dataset.l !== String(level)) {
+    box.dataset.l = level;
+    box.replaceChildren(...l.needs.map(([id, n, info]) => el("div", { class: "need" }, el("div", {}, el("h3", {}, n), el("p", { class: "hint" }, info)),
+      el("div", { class: "marks", role: "group", "aria-label": n }, MARKS.map(([s, t]) => el("button", { "data-s": s, "data-n": id, onclick: () => mark(person, id, s) }, t))))));
+  }
+  $$("[data-s]", box).forEach(b => b.setAttribute("aria-pressed", markOf(person, b.dataset.n) === b.dataset.s));
+};
+const today = () => {
+  const o = { io: [], figlio: [], compagna: [] }, k = dayKey();
+  S.checks.map.forEach(c => { if (c.d === k && o[c.p] && NEEDS[c.n]) o[c.p].push(c); });
+  return o;
+};
+const listMarks = arr => MARKS.map(([s, t]) => { const x = arr.filter(c => c.s === s).map(c => NEEDS[c.n].name.toLowerCase()); return x.length && `${t}: ${x.join(", ")}`; }).filter(Boolean).join("; ");
+const drawSum = () => {
+  const o = today(), t = Object.keys(o).filter(p => o[p].length).map(p => `${nameOf(p)}: ${listMarks(o[p])}.`);
+  $("solSum").textContent = t.length ? "Oggi. " + t.join(" ") : "Segna qui sopra almeno un bisogno per ognuno. Poi cerchiamo una strada che tenga dentro tutti.";
+};
+const drawOverview = () => {
+  const c = {};
+  S.checks.map.forEach(x => { if (x.p === person && NEEDS[x.n] && x.s !== "sazio") { c[x.n] ??= { manca: 0, cosi: 0 }; c[x.n][x.s]++; } });
+  const rows = Object.entries(c).sort((a, b) => b[1].manca * 2 + b[1].cosi - a[1].manca * 2 - a[1].cosi).slice(0, 6);
+  const max = Math.max(1, ...rows.map(([, v]) => v.manca + v.cosi)), g = n => n === 1 ? "1 giorno" : `${n} giorni`;
+  $("overview").replaceChildren(...rows.length ? rows.map(([n, v]) => {
+    const a = el("b"), b = el("u"); a.style.width = v.manca / max * 100 + "%"; b.style.width = v.cosi / max * 100 + "%";
+    return el("div", { class: "bar" }, el("strong", {}, NEEDS[n].name), el("i", {}, a, b), el("span", { class: "hint" }, [v.manca && `manca: ${g(v.manca)}`, v.cosi && `così così: ${g(v.cosi)}`].filter(Boolean).join(", ")));
+  }) : [el("p", {}, "Ancora niente da mostrare. Segna i bisogni per qualche giorno e qui vedi cosa torna spesso.")]);
+};
+$("feel").append(...FEELINGS.map(([f, needs, good]) => el("button", { "aria-pressed": "false", onclick: e => {
+  $$("#feel button").forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget));
+  $("feelOut").replaceChildren(el("div", { class: "lilla" }, el("p", {}, good ? `${f}: che bello. Forse è sazio uno di questi bisogni. Quale?` : `${f}. Forse ti manca uno di questi. Quale ti fa dire «ecco, sì»?`),
+    el("div", { class: "row" }, needs.map(n => el("button", { class: "btn", style: "background:#fff", onclick: async () => {
+      const s = good ? "sazio" : "manca", done = `${NEEDS[n].name}: segnato per te come «${s}».`;
+      if (markOf("io", n) === s) return toast(done);
+      await mark("io", n, s); toast(done);
+    } }, NEEDS[n].name)))));
+} }, f)));
+
+/* ---------- fasi ---------- */
+let openPhase = null;
+const drawPhases = () => {
+  const a = ageOf(prof("figlio").birth), mine = phaseOf(a);
+  if (openPhase === mine && $("phases").children.length && $("phases").dataset.n === (prof("figlio").name || "")) return;
+  openPhase = mine; $("phases").dataset.n = prof("figlio").name || "";
+  $("phases").replaceChildren(
+    ...(mine ? [] : [el("p", { style: "padding-bottom:16px" }, "Metti la data di nascita nei profili, in «Noi»: qui si apre la fase giusta.")]),
+    ...LEVELS.map(l => el("details", { open: l.n === (mine || 2) },
+      el("summary", {}, el("span", { class: `lvn l${l.n}`, "aria-hidden": "true" }, String(l.n)), el("span", {}, l.phase, el("small", {}, `${l.age}. ${l.name}`), l.n === mine && el("span", { class: "tag" }, `${prof("figlio").name || "Tuo figlio"} è qui`))),
+      el("div", {},
+        el("div", {}, el("h3", {}, "Cosa vedi"), el("ul", {}, l.typical.map(t => el("li", {}, t)))),
+        el("div", {}, el("h3", { style: "margin-bottom:8px" }, "Cosa potrebbe volerti dire"), l.says.map(t => el("div", { class: "say" }, `«${t}»`))),
+        el("div", {}, el("h3", {}, "Di cosa ha bisogno"), el("p", {}, l.give)),
+        el("div", { class: "step" }, el("h3", {}, "La tua parte"), el("p", {}, l.task))))));
+};
+
+/* ---------- parole ---------- */
+let phF = "tutte";
+const FILT = [["tutte", "Tutte"], ["figlio", "Figlio"], ["compagna", "Compagna"], ["io", "Io"], ["salvate", "Salvate"]];
+$("phFilter").append(...FILT.map(([v, t]) => el("button", { "data-v": v, "aria-pressed": String(v === "tutte"), onclick: () => { phF = v; press($("phFilter"), v); drawPhrases(); } }, t)));
+const toggleSaved = (id, data) => (S.saved.map.has(id) ? del("saved", id) : put("saved", id, data)).catch(failed);
+const starBtn = (id, data) => el("button", { class: "star", "aria-pressed": String(S.saved.map.has(id)), "aria-label": S.saved.map.has(id) ? "Togli dalle salvate" : "Salva la frase", onclick: () => toggleSaved(id, data) }, icon("star"), S.saved.map.has(id) ? "Salvata" : "Salva");
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const drawPhrases = () => {
+  const q = norm($("phSearch").value.trim());
+  const all = PHRASES.map(([w, a, b, n], i) => ({ id: "f" + i, w, a, b, n }));
+  S.saved.map.forEach((d, id) => { if (d.text) all.unshift({ id, w: "mie", b: d.text, n: "Dal consiglio", own: d }); });
+  const list = all.filter(p => (phF === "salvate" ? S.saved.map.has(p.id) : phF === "tutte" ? !p.own : p.w === phF) && (!q || norm([p.a, p.b, p.n, WHO[p.w]].join(" ")).includes(q)));
+  $("phList").replaceChildren(...list.length ? list.map(p => el("article", { class: "ph" },
+    p.a && el("div", {}, "Invece di ", el("s", {}, `«${p.a}»`)), el("p", { class: "go" }, `«${p.b}»`), p.own ? deAsk(p.b, p.id) : dePanel(...DE[+p.id.slice(1)]),
+    el("footer", {}, el("span", {}, [WHO[p.w], p.n].filter(Boolean).join(" · ")), starBtn(p.id, p.own || { ref: p.id, ts: Date.now() })))) :
+    [el("p", { style: "padding:14px 0" }, phF === "salvate" && !q ? "Ancora vuoto. Tocca la stella accanto a una frase e la ritrovi qui." : "Nessuna frase trovata. Prova con un'altra parola.")]);
+};
+$("phSearch").oninput = drawPhrases;
+const CHECK = [["Voglio capire?", "O voglio avere ragione?"], ["Può arrivare un no?", "Ci resto in piedi, anche con un no?"], ["Vedo tutti?", "Lui, lei, e pure me?"]];
+const chk = [null, null, null];
+$("check").append(...CHECK.map(([t, s], i) => el("div", { class: "need" }, el("div", {}, el("h3", {}, t), el("p", { class: "hint" }, s)),
+  el("div", { class: "seg" }, ["Sì", "Mica tanto"].map((x, j) => el("button", { "data-v": String(j), "aria-pressed": "false", onclick: e => { chk[i] = j; press(e.currentTarget.parentNode, String(j)); drawCheck(); } }, x))))));
+const drawCheck = () => {
+  const o = $("checkOut"); if (chk.includes(null)) { o.hidden = true; return; }
+  const tips = ["Tieni la prima frase per te e comincia con una domanda: «Come la vedi tu?»", "Allora è un ordine con il fiocco. Chiediti che bisogno hai: per saziarlo esistono altre strade.", "Fai un giro mentale del tavolo: chi manca? Spesso sei tu."];
+  const bad = tips.filter((_, i) => chk[i]);
+  o.textContent = bad.length ? "Onesto, bene così. " + bad.join(" ") : "Vai pure. Sei nel posto giusto per parlare.";
+  o.hidden = false;
+};
+
+/* ---------- lezioni e quiz ---------- */
+$("lessons").append(...LESSONS.map(([t, ps, q], i) => el("details", {},
+  el("summary", {}, el("span", {}, t, el("small", { id: `les-${i}-s` }))),
+  el("div", {}, ps.map(p => el("p", {}, p)), el("label", { for: `les-${i}` }, q), el("textarea", { id: `les-${i}`, style: "min-height:90px", oninput: e => e.target.dataset.dirty = 1 }),
+    el("button", { class: "btn main", "data-lessave": i, disabled: true, onclick: async e => {
+      const b = e.currentTarget, f = $(`les-${i}`); b.disabled = true;
+      try { await put("lessons", "l" + i, { text: f.value.trim(), ts: Date.now() }); delete f.dataset.dirty; toast("Salvato. Lezione fatta."); } catch (x) { failed(x); }
+      showState();
+    } }, "Salva e segna come fatta")))));
+const fillLessons = () => LESSONS.forEach((_, i) => {
+  const d = S.lessons.map.get("l" + i), f = $(`les-${i}`);
+  $(`les-${i}-s`).textContent = d ? "Fatta" : "2 minuti";
+  if (!f.dataset.dirty && f.value !== (d?.text || "")) f.value = d?.text || "";
+});
+let qz;
+const startQuiz = k => { qz = { k, i: 0, ok: 0, items: [...QUIZ[k].items].sort(() => Math.random() - .5) }; press($("quizSeg"), k); drawQuiz(); };
+const drawQuiz = chosen => {
+  const Q = QUIZ[qz.k], it = qz.items[qz.i], box = $("quiz");
+  if (!it) return box.replaceChildren(el("p", { class: "q serif" }, `Ne hai riconosciute ${qz.ok} su ${qz.items.length}.`), el("p", {}, "Quelle che ti hanno fregato sono le più utili: fregano tutti."), el("button", { class: "btn main", onclick: () => startQuiz(qz.k) }, "Ancora un giro"));
+  const good = chosen === it[1];
+  box.replaceChildren(el("p", { class: "hint" }, `${qz.i + 1} di ${qz.items.length}`), el("p", { class: "q serif" }, qz.k === "oss" ? `«${it[0]}»` : it[0]),
+    ...(chosen ? [el("div", { class: "step" }, el("h3", {}, (good ? "Sì. " : "Ci sta, però è: ") + Q[it[1]] + "."), el("p", {}, it[2])), el("button", { class: "btn main", onclick: () => { qz.i++; drawQuiz(); } }, "Avanti")]
+      : [el("div", { class: "row" }, ["a", "b"].map(x => el("button", { class: "btn grow", style: "background:#fff", onclick: () => { if (x === it[1]) qz.ok++; drawQuiz(x); } }, Q[x])))]));
+};
+$("quizSeg").onclick = e => { const b = e.target.closest("button"); if (b) startQuiz(b.dataset.v); };
+
+/* ---------- note ---------- */
+const kinds = { nota: "Nota", rito: "Rito della sera", consiglio: "Consiglio" };
+$("noteSeg").onclick = e => { const v = e.target.closest("button")?.dataset.v; if (!v) return; press($("noteSeg"), v); $("noteForm").hidden = v !== "nota"; $("ritoForm").hidden = v !== "rito"; };
+const addNote = async (kind, text, btn) => {
+  if (btn) btn.disabled = true;
+  try { const ts = Date.now(); await put("notes", newId(), { kind, text, ts }); toast(mode === "db" ? "Salvato nelle note." : "Tenuto finché la pagina è aperta."); return true; }
+  catch (x) { failed(x); return false; } finally { if (btn) btn.disabled = false; }
+};
+$("noteForm").onsubmit = async e => { e.preventDefault(); const f = $("noteText"), t = f.value.trim(); if (!t) return f.focus(); if (await addNote("nota", t, e.submitter)) f.value = ""; };
+$("ritoForm").onsubmit = async e => {
+  e.preventDefault(); const a = $("ritoF").value.trim(), b = $("ritoR").value.trim(); if (!a && !b) return $("ritoF").focus();
+  if (await addNote("rito", [a && "Festeggio: " + a, b && "Rimpiango: " + b].filter(Boolean).join("\n\n"), e.submitter)) $("ritoF").value = $("ritoR").value = "";
+};
+const drawNotes = () => {
+  const q = norm($("noteSearch").value.trim());
+  const all = [...S.notes.map].sort((a, b) => b[1].ts - a[1].ts), list = all.filter(([, n]) => !q || norm(n.text + " " + kinds[n.kind]).includes(q));
+  $("noteList").replaceChildren(...list.length ? list.map(([id, n]) => el("article", { class: "note" },
+    el("time", {}, `${kinds[n.kind] || "Nota"} · ${new Date(n.ts).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}${n.upd ? " · modificata" : ""}`),
+    el("p", {}, n.text),
+    el("div", { class: "row" }, el("button", { class: "btn small", onclick: () => openEdit(id) }, "Modifica"), el("button", { class: "btn small", onclick: () => { const copy = { ...n }; del("notes", id).then(() => toast("Nota eliminata.", () => put("notes", id, copy).catch(failed)), failed); } }, "Elimina")))) :
+    mode === "wait" ? [] : [el("p", {}, q ? "Niente con questa parola." : "Ancora nessuna nota. La prima può essere di una riga.")]);
+};
+$("noteSearch").oninput = drawNotes;
+let editing;
+const openEdit = id => { editing = id; $("editText").value = S.notes.map.get(id)?.text || ""; $("edit").showModal(); };
+$("editSave").onclick = async () => {
+  const id = editing, old = S.notes.map.get(id), t = $("editText").value.trim(); if (!t) return $("editText").focus();
+  if (!old) { $("edit").close(); return addNote("nota", t); }
+  try { await put("notes", id, { ...old, text: t, upd: Date.now() }); $("edit").close(); toast("Modificata.", () => put("notes", id, { ...old }).catch(failed)); } catch (x) { failed(x); }
+};
+
+/* ---------- numeri e aiuto subito ---------- */
+const numRows = () => HELP.map(([c, rows]) => el("div", { style: "margin-top:12px" }, el("h3", {}, c), rows.map(([n, tel, t]) => el("div", { class: "num" }, el("a", { href: "tel:" + tel }, n), el("span", {}, t)))));
+$("numList").append(...numRows());
+const helpCard = () => el("div", { class: "help" }, el("h2", {}, "Prima la sicurezza"), el("p", {}, "Quello che scrivi suona serio. Se qualcuno è in pericolo, anche tu, mettetevi al sicuro e chiama. Le parole giuste le cerchiamo dopo."), ...numRows());
+const SOS = [["Proteggi", "Qualcuno può farsi male? Ferma la mano, sposta l'oggetto, mettiti in mezzo. Poche parole: «Stop. Vi proteggo io.»"], ["Butta fuori l'aria", "Lunga, come per appannare un vetro. Tre volte. Senti i piedi per terra. Se stai per scoppiare e tutti sono al sicuro, fai due passi indietro."], ["Alla sua altezza", "Ginocchia a terra, voce bassa. «Sono qui.» Basta questo."], ["Ne parlate dopo", "Adesso le spiegazioni rimbalzano. Tra un'ora, o stasera, quando siete tutti e due tranquilli."]];
+let sosI = 0;
+const drawSos = () => {
+  $("sosPr").replaceChildren(...SOS.map((_, i) => el("i", { class: i <= sosI ? "on" : "" })));
+  $("sosBody").replaceChildren(...[sosI === 1 && el("div", { class: "breath", "aria-hidden": "true" }), el("h2", {}, SOS[sosI][0]), el("p", {}, SOS[sosI][1])].filter(Boolean));
+  $("sosBack").hidden = !sosI; $("sosNext").textContent = sosI === 3 ? "Racconta com'è andata" : "Avanti";
+};
+$("openSos").onclick = () => { sosI = 0; drawSos(); $("sos").showModal(); };
+$("sosNext").onclick = () => { if (sosI < 3) { sosI++; drawSos(); } else { $("sos").close(); go("consiglio"); $("q").focus(); } };
+$("sosBack").onclick = () => { sosI--; drawSos(); };
+const openNums = () => { $("sos").close(); $("nums").showModal(); };
+$("sosNum").onclick = $("footNum").onclick = openNums;
+$("openInfo").onclick = $("footInfo").onclick = () => $("info").showModal();
+
+/* ---------- consiglio pronto e domanda per Claude ---------- */
+const hash = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return "c" + h.toString(36); };
+const context = who => {
+  const P = p => { const d = prof(p), a = p === "figlio" ? ageOf(d.birth) : null; return [d.name && `nome ${d.name}`, d.sex && `si parla di ${d.sex}`, a != null && `${a} anni (${LEVELS[phaseOf(a) - 1].phase}, livello ${LEVELS[phaseOf(a) - 1].name})`, d.tank && `riempie il serbatoio: ${d.tank}`, d.palme && `manda in bestia: ${d.palme}`].filter(Boolean).join("; ") || "nessuna informazione"; };
+  const o = today(), M = p => o[p].length ? ` Bisogni segnati oggi da lui: ${listMarks(o[p])}.` : "";
+  return `CONTESTO\nPapà (chi scrive): ${P("io")}.${M("io")}\nFiglio o figlia: ${P("figlio")}.${M("figlio")}\nCompagna: ${P("compagna")}.${M("compagna")}${who ? `\nLa domanda riguarda soprattutto: ${{ figlio: "il figlio o la figlia", compagna: "la compagna", io: "lui stesso" }[who]}.` : ""}`;
+};
+// Copia una domanda completa: lui la incolla nel suo account Claude.
+const askCard = (title, build) => {
+  const area = el("textarea", { readonly: true, "aria-label": "Testo per Claude", style: "min-height:130px;font-size:16px", hidden: true });
+  const b = el("button", { class: "btn main", onclick: async () => {
+    const t = build(); area.value = t;
+    try { await navigator.clipboard.writeText(t); toast("Copiato. Ora apri Claude e incolla."); }
+    catch { area.hidden = false; area.focus(); area.select(); toast("Seleziona il testo e copialo a mano."); }
+  } }, "Copia la domanda");
+  return el("div", { class: "lilla" }, el("h3", {}, title), el("p", {}, "L'app prepara la domanda con tutte le regole. La copi, la incolli in Claude e ti risponde lì. Basta un account gratuito."),
+    el("div", { class: "row" }, b, el("a", { class: "btn", style: "background:#fff;color:inherit;text-decoration:none", href: "https://claude.ai/new", target: "_blank", rel: "noopener noreferrer" }, "Apri Claude")), area,
+    el("p", { class: "hint" }, "Nel testo ci sono anche i profili e i bisogni di oggi. Se vuoi, togli i nomi prima di inviare."));
+};
+const parseSay = s => { const [it, de, voc] = s.split("|"); return { it, tr: { de, voc: voc.split(";").map(x => x.split("=")) } }; };
+const sayRow = s => {
+  const { it, tr } = parseSay(s), id = hash(it);
+  const b = el("button", { class: "star", "aria-label": "Salva la frase", "aria-pressed": String(S.saved.map.has(id)), onclick: async () => { const on = S.saved.map.has(id); await toggleSaved(id, { text: it, tr, ts: Date.now() }); b.setAttribute("aria-pressed", String(S.saved.map.has(id))); toast(on ? "Tolta dalle salvate." : "La ritrovi in Parole, tra le salvate."); } }, icon("star"));
+  return el("div", { style: "margin-top:8px" }, el("div", { class: "say" }, el("span", {}, `«${it}»`), b), deAsk(it, id, tr));
+};
+const sayParts = s => {
+  const f = phaseOf(ageOf(prof("figlio").birth));
+  if (s.d) return [["", s.d]];
+  if (f && (f < 3 || !s.g.length)) return [["", s.p]];
+  if (f) return [["", s.g]];
+  return [["Se è piccolo", s.p], ["Dai sei anni in su", s.g]].filter(x => x[1].length);
+};
+const adviceText = s => ["Ti vedo", s.v, "Cosa può esserci dietro", s.o, "E tu?", s.e, "Come può andare bene per tutti", s.s, "Cosa puoi dire", ...sayParts(s).flatMap(([t, l]) => [t, ...l.map(x => parseSay(x).it)]), "Il tuo prossimo piccolo passo", s.x].filter(Boolean);
+const HEADS = /^(Ti vedo|Cosa può esserci dietro|E tu\?|Come può andare bene per tutti|Cosa puoi dire|Il tuo prossimo piccolo passo|Se è piccolo|Dai sei anni in su)$/;
+const renderAdvice = (s, asked) => {
+  const save = el("button", { class: "btn small", onclick: async () => { if (await addNote("consiglio", [asked || s.t, "", ...adviceText(s)].join("\n"))) { save.textContent = "Salvato"; save.disabled = true; } } }, "Salva nelle note");
+  return el("div", { class: "ans", id: "advice" }, el("h2", {}, s.t),
+    [["Ti vedo", s.v], ["Cosa può esserci dietro", s.o], ["E tu?", s.e], ["Come può andare bene per tutti", s.s]].map(([h, t]) => el("div", {}, el("h3", {}, h), el("p", {}, t))),
+    el("div", {}, el("h3", {}, "Cosa puoi dire"), sayParts(s).map(([t, l]) => [t && el("p", { class: "hint", style: "margin-top:10px" }, t), ...l.map(sayRow)])),
+    el("div", { class: "step" }, el("h3", {}, "Il tuo prossimo piccolo passo"), el("p", {}, s.x)),
+    el("div", { class: "row" }, speakBtn(() => adviceText(s).map(l => HEADS.test(l) ? l.replace(/\?$/, "") + (l.endsWith("?") ? "?" : ".") : l).join("\n")), save));
+};
+const STOP = new Set("che con per una uno gli del dei della delle sono come quando dopo prima anche cosa questo questa stata stato fatto fare molto poco tutto tutti non vuole voglio vuoi andare vado via mai sempre niente faccio figlio figli figlia dice suo sua mio mia mie miei nel nella alla allo dal dalla sul sulla".split(" "));
+SITUATIONS.forEach(s => { s.keys = s.k.split(" ").filter(Boolean).map(norm); s.words = norm(s.t); });
+const words = t => norm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w));
+const score = (s, ws) => {
+  let n = 0; const hit = new Set();
+  for (const w of ws) for (const k of s.keys) if (!STOP.has(k) && k.length > 2 && !hit.has(k) && (w.startsWith(k) || (w.length > 4 && k.startsWith(w)))) { hit.add(k); n += k.length > 4 ? 3 : 1.5; }
+  for (const w of new Set(ws)) if (w.length > 4 && s.words.includes(w.slice(0, -1))) n += 2;
+  return n && n + (s.w === about ? 2 : 0);
+};
+let about = "figlio";
+const sitBtn = (s, asked) => el("button", { class: "sit", onclick: () => showSit(s, asked) }, s.t);
+const others = (list, asked, title) => list.length ? el("div", {}, el("h3", { style: "margin-bottom:8px" }, title), el("div", { class: "sits" }, list.map(s => sitBtn(s, asked)))) : null;
+const claudeFor = q => askCard("Il tuo caso è diverso?", () => `${SYSTEM}\n\n${context(about)}\n\n${FORMAT_ADVICE}\nSotto ogni frase da dire aggiungi la versione in tedesco parlato e 2-4 vocaboli (tedesco con articolo = italiano).\n\nMESSAGGIO DI LUI:\n${q || $("q").value.trim() || "(scrivi qui cosa è successo)"}`);
+const showSit = (s, asked, more = []) => {
+  hush(); $("chat").replaceChildren(...[asked && el("div", { class: "mine" }, asked), renderAdvice(s, asked), others(more.filter(x => x !== s), asked, "Oppure intendevi"), claudeFor(asked || s.t)].filter(Boolean));
+  $("restart").hidden = false; $("chat").firstChild.scrollIntoView({ block: "start" });
+};
+const drawBrowse = () => $("browse").replaceChildren(...SITUATIONS.filter(s => s.w === about).map(s => sitBtn(s, "")));
+$("about").onclick = e => { const v = e.target.closest("button")?.dataset.v; if (v) { about = v; press($("about"), v); drawBrowse(); } };
+$("askForm").onsubmit = e => {
+  e.preventDefault(); const t = $("q").value.trim(); if (!t) return $("q").focus();
+  const ws = words(t).concat(/\b(dice|sempre|solo) (\w+ )?no\b/.test(norm(t)) ? ["opposizione"] : []), list = SITUATIONS.map(s => [score(s, ws), s]).filter(x => x[0] >= 3.5).sort((a, b) => b[0] - a[0]).slice(0, 4), found = list.map(x => x[1]);
+  if (DANGER.test(t)) {
+    hush(); $("chat").replaceChildren(...[el("div", { class: "mine" }, t), helpCard(), about === "figlio" && others(found.filter(s => s.w === "figlio"), t, "Una lite tra bimbi, e nessuno è in pericolo? Forse cercavi")].filter(Boolean));
+    $("restart").hidden = false; return $("chat").firstChild.scrollIntoView({ block: "start" });
+  }
+  if (found.length) return showSit(found[0], t, found);
+  hush(); $("chat").replaceChildren(el("div", { class: "mine" }, t), el("p", {}, "Per questa storia manca un consiglio pronto. Scegli una situazione simile qui sotto, oppure fatti rispondere da Claude."), claudeFor(t));
+  $("restart").hidden = false; $("chat").firstChild.scrollIntoView({ block: "start" });
+};
+$("restart").onclick = () => { hush(); $("chat").replaceChildren(); $("restart").hidden = true; $("q").value = ""; scrollTo(0, 0); };
+$("solBtn").onclick = () => {
+  const o = today(), extra = $("solText").value.trim(), ps = Object.keys(o).filter(p => o[p].length);
+  if (!ps.length) return toast("Segna prima almeno un bisogno, qui sopra.");
+  // Un'idea a testa, partendo da ciò che manca; poi si completa fino a tre.
+  const need = p => o[p].filter(c => c.s !== "sazio").sort((a, b) => (a.s === "manca" ? 0 : 1) - (b.s === "manca" ? 0 : 1)).map(c => c.n);
+  const q = ps.map(need), pickd = []; for (let i = 0; pickd.length < 3 && q.some(l => l[i]); i++) for (const l of q) if (l[i] && !pickd.includes(l[i]) && pickd.length < 3) pickd.push(l[i]);
+  $("solOut").replaceChildren(
+    el("div", {}, el("h3", {}, "Cosa cerca ognuno"), ps.map(p => el("p", {}, `${nameOf(p)}: ${listMarks(o[p])}.`)), el("p", { class: "hint" }, "Per gli altri sono ipotesi tue. Chiedi: «Ci ho preso?»")),
+    pickd.length ? el("div", {}, el("h3", { style: "margin-bottom:8px" }, "Idee che tengono dentro tutti"), pickd.map(n => el("div", { class: "say", style: "display:block" }, el("strong", {}, NEEDS[n].name + ". "), IDEAS[n]))) : el("p", {}, "Oggi siete tutti sazi. Godetevela."),
+    el("div", {}, el("h3", {}, "Cosa puoi dire"), sayRow("Stasera vorrei che stessimo bene tutti. Di cosa hai voglia tu?|Ich wünsch mir, dass es uns heute Abend allen gut geht. Worauf hast du Lust?|heute Abend=stasera;die Lust=la voglia")),
+    el("div", { class: "step" }, el("h3", {}, "Il tuo prossimo piccolo passo"), el("p", {}, "Scegli una sola idea e proponila come invito. Se arriva un no, chiedi cosa andrebbe meglio.")),
+    askCard("Volete un'idea su misura?", () => `${SYSTEM}\n\n${context()}\n\nCOMPITO: trova una soluzione che tenga dentro i bisogni di tutti e tre, con lo stesso peso.${extra ? ` Il momento: ${extra}.` : ""} I bisogni di figlio e compagna sono ipotesi di lui: ricordagli di chiedere. Dai: cosa cerca ognuno, tre idee concrete, due frasi pronte, un piccolo passo. Al massimo 200 parole.`));
+};
+$("sciBtn").onclick = () => {
+  const t = $("sci").value.trim(); if (!t) return $("sci").focus();
+  const g = norm(t), ws = words(t), out = [];
+  if (DANGER.test(t)) out.push(helpCard());
+  const near = PHRASES.map((p, i) => [words(p[1]).filter(w => ws.some(x => x.slice(0, 5) === w.slice(0, 5))).length, i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 2);
+  const tips = [];
+  if (/\b(sempre|mai|ogni volta|nessuno|tutto io)\b/.test(g)) tips.push("C'è un «sempre» o un «mai». Prendi un episodio solo: quando, dove, cosa hai visto.");
+  if (/\b(devi|dovresti|dovete|bisogna|smettila|basta)\b/.test(g)) tips.push("È un ordine. Che cosa vorresti, di preciso, adesso? E un no ci può stare?");
+  if (/\b(sei|siete)\b/.test(g)) tips.push("«Sei…» è un'etichetta. Racconta cosa è successo, come lo vedrebbe una telecamera.");
+  if (/\b(ma|pero|comunque)\b/.test(g)) tips.push("Il «ma» cancella quello che c'è prima. Metti un punto.");
+  tips.push("Sotto la rabbia, cosa c'è? Stanchezza, paura, solitudine? E di cosa hai bisogno?");
+  out.push(el("div", {}, el("h3", {}, "Cosa ci sento"), tips.map(x => el("p", {}, x))),
+    el("div", {}, el("h3", { style: "margin-bottom:8px" }, "Comincia così"), ["Quando ho visto …", "Mi sento …, perché per me conta …", "Ti andrebbe di … ? Anche un no va bene."].map(x => el("div", { class: "say" }, `«${x}»`))));
+  if (near.length) out.push(el("div", {}, el("h3", {}, "Frasi vicine"), near.map(([, i]) => sayRow(`${PHRASES[i][2]}|${DE[i][0]}|${DE[i][1].map(v => v.join("=")).join(";")}`))));
+  out.push(askCard("La vuoi tradotta parola per parola?", () => `${SYSTEM}\n\n${context()}\n\nCOMPITO: traduci la frase dello sciacallo in giraffa. Di' cosa può esserci sotto (con "forse"), poi due versioni pronte da dire, una breve e una più morbida, e un consiglio prima di dirla. Dai anche la traduzione in tedesco parlato delle due versioni. Al massimo 120 parole.\n\nFRASE DELLO SCIACALLO:\n${t}`));
+  $("sciOut").replaceChildren(...out);
+};
+
+/* ---------- voce ---------- */
+let talking = null; const synth = window.speechSynthesis;
+synth?.getVoices();
+const hush = () => { try { synth?.cancel(); } catch {} talking?.(); talking = null; };
+const speakBtn = (get, lang = "it", name = "Ascolta") => {
+  const b = el("button", { class: "btn small", hidden: !synth }, name);
+  b.onclick = () => {
+    if (talking) { const same = b.dataset.on; hush(); if (same) return; }
+    b.dataset.on = 1; b.textContent = "Ferma la voce";
+    const me = talking = () => { delete b.dataset.on; b.textContent = name; };
+    const end = () => { me(); if (talking === me) talking = null; };
+    const v = synth.getVoices().find(v => v.lang.toLowerCase().startsWith(lang)), lines = get().split("\n").filter(Boolean);
+    lines.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = lang === "de" ? "de-DE" : "it-IT"; if (v) u.voice = v; u.rate = lang === "de" ? .9 : 1; if (i === lines.length - 1) u.onend = end; u.onerror = x => { if (x.error !== "canceled" && x.error !== "interrupted" && talking === me) { end(); toast("La voce qui è spenta."); } }; synth.speak(u); });
+  };
+  return b;
+};
+const setupVoice = () => {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return;
+  const mics = $$("[data-mic]"), label = (b, on) => b.querySelector("span").textContent = on ? "Ferma" : "Detta";
+  let rec = null;
+  const off = () => { mics.forEach(m => { m.hidden = true; }); $("michint").textContent = "Preferisci parlare? Tocca il microfono sulla tastiera del telefono e detta in italiano."; };
+  mics.forEach(b => { b.hidden = false; b.onclick = () => {
+    if (rec) return rec.stop();
+    const f = $(b.dataset.mic), before = f.value.trim(), r = rec = new R();
+    r.lang = "it-IT"; r.interimResults = true; r.continuous = false;
+    r.onresult = e => { f.value = [before, [...e.results].map(x => x[0].transcript.trim()).join(" ")].filter(Boolean).join(" "); };
+    r.onerror = e => { if (e.error === "no-speech" || e.error === "aborted") return; off(); toast("Qui la dettatura è spenta. Usa il microfono della tastiera."); };
+    r.onend = () => { rec = null; label(b, false); };
+    try { hush(); r.start(); label(b, true); } catch { rec = null; off(); }
+  }; });
+  $("michint").textContent = "Tocca «Detta» e parla in italiano. Funziona anche il microfono della tastiera. La voce la trascrive il servizio del tuo browser.";
+};
+
+/* ---------- tedesco ---------- */
+const drawPref = () => { const off = !!S.prefs.map.get("de")?.off; $("deOn").checked = !off; document.body.classList.toggle("node", off); };
+$("deOn").onchange = e => { const off = !e.target.checked; document.body.classList.toggle("node", off); put("prefs", "de", { off }).catch(x => { drawPref(); failed(x); }); };
+const dePanel = (text, voc) => el("div", { class: "de" }, el("p", { class: "fr", lang: "de" }, text),
+  el("ul", {}, voc.map(([d, i]) => el("li", {}, el("strong", { lang: "de" }, d), " = " + i))), el("div", {}, speakBtn(() => text, "de", "Ascolta in tedesco")));
+// Traduzione pronta: si apre al tocco.
+const deAsk = (say, id, tr = S.saved.map.get(id)?.tr) => {
+  const box = el("div"); if (!tr) return box;
+  box.append(el("button", { class: "btn small debtn", style: "margin-top:6px", onclick: () => box.replaceChildren(dePanel(tr.de, tr.voc)) }, "In tedesco")); return box;
+};
+const GROUPS = [["tutte", "Tutte"], ["b", "Bisogni"], ["s", "Sentimenti"], ["i", "Inizi di frase"]];
+let vG = "tutte", vDir = "de", vCur = null, vOpen = false;
+const known = i => S.vocab.map.has("v" + i);
+const setKnown = (i, on) => (on ? put("vocab", "v" + i, { ts: Date.now() }) : del("vocab", "v" + i)).catch(failed);
+const inGroup = () => CARDS.map((c, i) => i).filter(i => vG === "tutte" || CARDS[i][0] === vG);
+const nextCard = () => { const l = inGroup().filter(i => !known(i)), o = l.filter(i => i !== vCur), p = o.length ? o : l; vCur = p.length ? p[Math.floor(Math.random() * p.length)] : null; vOpen = false; drawCard(); };
+const drawCard = () => {
+  const box = $("card"), all = inGroup(), n = all.filter(known).length;
+  if (vCur == null) return box.replaceChildren(el("p", { class: "q serif" }, "Qui le sai tutte."), el("p", {}, "Togli una spunta nell'elenco qui sotto e la parola torna nel giro."));
+  const [, de, it, exDe, exIt] = CARDS[vCur], front = vDir === "de" ? de : it, back = vDir === "de" ? it : de;
+  box.replaceChildren(el("p", { class: "hint" }, `Imparate: ${n} di ${all.length}`), el("p", { class: "q serif", lang: vDir }, front),
+    ...(vOpen ? [el("div", { class: "step" }, el("h3", { lang: vDir === "de" ? "it" : "de" }, back), el("p", { lang: "de", style: "margin-top:6px" }, exDe), el("p", {}, exIt)),
+      el("div", { class: "row" }, el("button", { class: "btn grow", style: "background:#fff", onclick: nextCard }, "Ancora un po'"), el("button", { class: "btn main grow", onclick: async e => { e.currentTarget.disabled = true; await setKnown(vCur, true); nextCard(); } }, "La so"))]
+      : [el("button", { class: "btn main", onclick: () => { vOpen = true; drawCard(); } }, "Gira la carta")]));
+  if (vDir === "de" || vOpen) { const s = speakBtn(() => vOpen ? `${de.replace(/ ?…/g, "")}\n${exDe}` : de.replace(/ ?…/g, ""), "de", "Ascolta in tedesco"); s.style.background = "#fff"; box.append(s); }
+};
+$("vocGroup").append(...GROUPS.map(([v, t]) => el("button", { "data-v": v, "aria-pressed": String(v === "tutte"), onclick: () => { vG = v; press($("vocGroup"), v); nextCard(); } }, t)));
+$("vocDir").onclick = e => { const v = e.target.closest("button")?.dataset.v; if (v) { vDir = v; vOpen = false; press($("vocDir"), v); drawCard(); } };
+$("vocList").append(...CARDS.map(([, de, it], i) => el("label", { class: "tick", for: "voc-" + i }, el("input", { type: "checkbox", id: "voc-" + i, onchange: e => setKnown(i, e.target.checked) }), el("span", {}, el("strong", { lang: "de" }, de), " = " + it))));
+const drawVoc = () => {
+  CARDS.forEach((_, i) => $("voc-" + i).checked = known(i));
+  $("vocSum").textContent = `Imparate: ${S.vocab.map.size} di ${CARDS.length}`;
+  if (vCur == null || (known(vCur) && !vOpen)) nextCard(); else if (!vOpen) drawCard();
+};
+
+/* ---------- avvio ---------- */
+drawPerson(); drawNeeds(); drawSum(); drawOverview(); fillProfiles(); drawPhases(); drawPhrases(); fillLessons(); drawNotes(); startQuiz("oss"); drawVoc(); drawPref(); hello(); drawBrowse(); showState(); setupVoice();
+go(location.hash.slice(1) || "consiglio", false);
+$("install").hidden = matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
+navigator.storage?.persist?.().catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
