@@ -6,247 +6,99 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self';object-src 'none';base-uri 'none';form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#cbaeea">
+<meta name="theme-color" content="#1e282d">
 <meta name="apple-mobile-web-app-title" content="Amore Lilla">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-512.png">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>
-:root{color-scheme:light;--ink:#2d1449;--deep:#43206c;--mid:#7a4bb0;--lilac:#cbaeea;--soft:#eee3f9;--pale:#f8f3fd;--sun:#ffcb47;--line:#d9c6ee;--gx:max(18px,env(safe-area-inset-left,0px));--gr:max(18px,env(safe-area-inset-right,0px))}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;color-scheme:light;-webkit-text-size-adjust:100%}
-h1,h2,h3,p,ul{margin:0}ul{padding-left:1.15em}
-h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.12;text-wrap:balance}
-h1{font-size:clamp(32px,8.6vw,44px)}h2{font-size:25px}h3{font-size:18px;line-height:1.3}
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
-.wrap{max-width:720px;margin:auto;padding-left:var(--gx);padding-right:var(--gr)}
-header.top{background:var(--lilac);padding-top:env(safe-area-inset-top,0px)}
-header.top .wrap{display:flex;align-items:center;gap:8px;min-height:64px}
-.brand{font-size:21px;flex:1;white-space:nowrap}
-.sos{background:var(--sun);border-radius:99px;min-height:46px;padding:0 17px;font-weight:700;white-space:nowrap}
-.round{width:46px;height:46px;border-radius:50%;background:#fff8;display:grid;place-items:center;flex:none}
-svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-.hero{background:var(--lilac);position:relative;overflow:hidden;padding:14px 0 26px}
-.hero .wrap{position:relative}
-.hero p{max-width:34ch;margin-top:8px}
-#v-consiglio .hero{padding-bottom:92px}
-#v-consiglio .hero h1{max-width:min(6.6em,62%)}#v-consiglio .hero p{max-width:21ch}
-.bloom{position:absolute;right:-34px;top:-8px;width:190px;height:280px;overflow:visible;pointer-events:none}
-.stack{display:grid;gap:14px;padding-top:24px}
-section.block{padding-top:34px;display:grid;gap:14px}
-.sheet{background:#fff;border-radius:22px;box-shadow:0 6px 28px #43206c2b;padding:16px;margin-top:-72px;position:relative;display:grid;gap:12px}
-textarea,input,select{width:100%;border:2px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;font-size:17px;min-height:50px}
-textarea{resize:vertical;min-height:112px;display:block}
-textarea:focus,input:focus,select:focus{border-color:var(--mid);outline:none}
-label{font-weight:600;display:grid;gap:6px}
-label small,.hint{font-weight:400;font-size:15px;color:#5d4579}
-.btn{min-height:52px;border-radius:16px;padding:10px 20px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-align:center;line-height:1.25;background:var(--soft)}
-.btn.main{background:var(--deep);color:#fff}.btn.wide{width:100%}.btn.sun{background:var(--sun)}
-.btn.small{min-height:44px;padding:6px 14px;font-size:16px;border-radius:13px}
-.btn:disabled{opacity:.5;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:9px}.row>.grow{flex:1}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--soft);border-radius:15px;padding:4px;gap:4px}
-.seg button{min-height:46px;border-radius:12px;font-weight:600;font-size:16px;padding:4px;overflow-wrap:anywhere;line-height:1.15}
-.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--deep);color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;border-radius:99px;padding:6px 15px;background:var(--soft);font-weight:500;font-size:16px}
-.chips button[aria-pressed=true]{background:var(--deep);color:#fff}
-nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));z-index:5}
-nav div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px;margin:auto}
-nav button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:56px;border-radius:14px;font-size:13px;font-weight:600;color:#664d84;padding:0;letter-spacing:-.01em}
-nav button[aria-current=page]{color:var(--ink);background:var(--soft)}
-nav button[aria-current=page] svg{stroke:var(--deep);fill:var(--sun)}
-.ans{display:grid;gap:18px}
-.ans h3{font:400 21px/1.2 Georgia,"Times New Roman",serif;margin-bottom:5px}
-.ans p+p{margin-top:8px}
-.say{background:var(--soft);border-radius:16px;padding:13px 14px;font-size:18px;font-weight:500;display:flex;gap:10px;align-items:center;justify-content:space-between}
-.say+.say{margin-top:8px}
-.step{background:var(--sun);border-radius:18px;padding:16px}
-.mine{background:var(--deep);color:#fff;border-radius:18px 18px 4px 18px;padding:12px 16px;justify-self:end;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
-.help{border:3px solid var(--deep);border-radius:20px;padding:16px;display:grid;gap:10px}
-.num{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 0;border-top:1px solid var(--line)}
-.num a{font-weight:700;font-size:20px;color:var(--deep);min-height:44px;display:flex;align-items:center}
-.dots::after{content:"";display:inline-block;width:22px;height:8px;margin-left:8px;background:radial-gradient(circle,var(--mid) 3px,transparent 3.5px) 0 0/11px 8px;animation:bl 1s infinite alternate}
-@keyframes bl{to{opacity:.25}}
-#pyr{width:100%;max-width:430px;display:block;margin:auto;height:auto}
-#pyr g.lv{cursor:pointer;outline:none}#pyr g.lv path{transition:transform .2s}
-#pyr g.lv[aria-pressed=true] path{stroke:var(--sun);stroke-width:5}
-#pyr g.lv:focus-visible path{stroke:#fff;stroke-width:5}
-#pyr text{font:400 18px Georgia,"Times New Roman",serif;text-anchor:middle;pointer-events:none}
-#pyr text.a{font:500 13px system-ui,sans-serif}
-.need{border-top:1px solid var(--line);padding:13px 0;display:grid;gap:8px}
-.need:first-child{border:0}
-.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.marks button{min-height:46px;border-radius:12px;border:2px solid var(--line);font-weight:600;font-size:16px}
-.marks [data-s=manca][aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
-.marks [data-s=cosi][aria-pressed=true]{background:var(--lilac);border-color:var(--lilac)}
-.marks [data-s=sazio][aria-pressed=true]{background:var(--sun);border-color:var(--sun)}
-.bar{display:grid;gap:4px}.bar i{display:flex;height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
-.bar i b{background:var(--deep)}.bar i u{background:var(--lilac)}
-details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;min-height:62px;padding:12px 0;display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"";margin-left:auto;width:10px;height:10px;border:solid var(--mid);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px);flex:none}
-details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
-details>div{padding:2px 0 22px;display:grid;gap:14px}
-summary small{display:block;font-weight:400;font-size:15px;color:#5d4579}
-.lvn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:Georgia,serif;flex:none}
-.l1{background:#43206c;color:#fff}.l2{background:#7a4bb0;color:#fff}.l3{background:#cbaeea}.l4{background:#eaddf8}
-.tag{background:var(--sun);border-radius:99px;font-size:14px;font-weight:700;padding:3px 11px;display:inline-block}
-.ph{border-top:1px solid var(--line);padding:16px 0;display:grid;gap:5px}
-.ph s{text-decoration-color:var(--mid);color:#5d4579}
-.ph .go{font-size:19px;font-weight:600;line-height:1.35}
-.ph footer{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:#5d4579}
-.star{min-height:44px;min-width:44px;padding:0 10px;display:inline-flex;gap:6px;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:var(--ink);border-radius:12px;flex:none}
-.star[aria-pressed=true] svg{fill:var(--sun)}
-.note{background:var(--pale);border-radius:18px;padding:15px;display:grid;gap:8px}
-.note p{white-space:pre-wrap;overflow-wrap:anywhere}
-.note time{font-size:14px;color:#5d4579}
-.de{border-left:0;background:var(--pale);border-radius:14px;padding:12px 14px;display:grid;gap:8px;margin-top:6px}
-.de .fr{font-size:18px;font-weight:600;line-height:1.35}.de ul{list-style:none;padding:0;font-size:16px}
-.node .de,.node .debtn{display:none}
-.tick{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.tick input{width:26px;height:26px;min-height:0;padding:0;flex:none;accent-color:var(--deep)}
-#vocList .tick{border-top:1px solid var(--line);font-weight:500;padding:6px 0}#vocList .tick span{flex:1}
-ol{margin:0;padding-left:1.4em}ol li{padding:3px 0;font-weight:600}.compass{display:flex;gap:14px;background:var(--soft);border-radius:18px;padding:15px}.compass p{margin-top:4px}.why{background:var(--soft);border-radius:18px;padding:15px}.lilla .say{background:#fff}
-.sits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}.sit{min-height:52px;padding:10px 16px;border-radius:14px;background:var(--soft);font-weight:600;text-align:left;line-height:1.3}
-.lilla{background:var(--soft);border-radius:20px;padding:18px;display:grid;gap:12px}
-.q{font-size:22px;line-height:1.3;min-height:3.2em;display:grid;align-items:center}
-dialog{border:0;padding:0;color:var(--ink);background:#fff;border-radius:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));overflow:auto}
-dialog::backdrop{background:#2d1449b8}
-dialog>div{padding:20px;display:grid;gap:15px}
-.dh{display:flex;justify-content:space-between;align-items:center;gap:12px}.dh .round{background:var(--soft)}
-#sos{background:var(--lilac)}
-#sos .big{min-height:310px;display:grid;align-content:center;justify-items:center;text-align:center;gap:14px}
-#sos .big h2{font-size:34px}#sos .big p{font-size:19px;max-width:28ch}
-#sos .btn{background:#fff}#sos .btn.main{background:var(--deep)}
-.breath{width:110px;height:110px;border-radius:50%;background:var(--sun);animation:br 8s ease-in-out infinite}
-@keyframes br{0%{transform:scale(.55)}35%{transform:scale(1)}100%{transform:scale(.55)}}
-.pr{display:flex;gap:7px;justify-content:center}.pr i{width:34px;height:7px;border-radius:9px;background:#fff9}.pr i.on{background:var(--deep)}
-#toast{position:fixed;left:var(--gx);right:var(--gr);bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;min-height:58px;z-index:9}
-#toast span{flex:1}#toast button{background:var(--sun);color:var(--ink);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
-.foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;line-height:1.45;color:#5d4579}
-.foot button{text-decoration:underline;min-height:44px;padding:10px 0;font-weight:600}
-@media(min-width:700px){body{font-size:18px}.bloom{right:0;width:220px}#v-consiglio .hero p{max-width:34ch}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<g id="petal"><path d="M0-14C-26-34-25-72 0-86 25-72 26-34 0-14Z" fill="#8c5cc4"/><path d="M0-14C26-34 25-72 0-86 7-60 7-36 0-14Z" fill="#6c3da3"/></g>
-<g id="petal2"><path d="M0-10C-20-26-19-52 0-64 19-52 20-26 0-10Z" fill="#fff"/><path d="M0-10C20-26 19-52 0-64 5-46 5-26 0-10Z" fill="#e6d5f7"/></g>
-<g id="flower"><use href="#petal"/><use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(300)"/><use href="#petal2" transform="rotate(30)"/><use href="#petal2" transform="rotate(90)"/><use href="#petal2" transform="rotate(150)"/><use href="#petal2" transform="rotate(210)"/><use href="#petal2" transform="rotate(270)"/><use href="#petal2" transform="rotate(330)"/><circle r="19" fill="#ffcb47"/><path d="M0 19A19 19 0 0 0 19 0 21 21 0 0 1 0 19Z" fill="#e8a91f"/><g fill="#a96f08"><circle cx="-6" cy="-5" r="2"/><circle cx="4" cy="-7" r="2"/><circle cx="0" cy="3" r="2"/><circle cx="-8" cy="5" r="2"/><circle cx="8" cy="2" r="2"/></g></g>
 <g id="mic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></g>
-<path id="star" d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z"/>
+<path id="star" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>
 <path id="x" d="M6 6l12 12M18 6 6 18"/>
+<symbol id="plane" viewBox="0 0 240 110"><path d="M14 30 40 34 58 56 30 58Z" fill="#71824d"/><path d="M20 62C60 46 130 40 186 46c22 2 34 10 34 19s-14 17-40 18C120 86 60 78 20 62Z" fill="#93a56a"/><path d="M20 62c40 16 100 24 160 21 26-1 40-9 40-18-50 10-130 10-200-3Z" fill="#71824d"/><path d="M112 45c6-16 18-22 34-22 14 0 24 8 30 22Z" fill="#cfe6ec"/><path d="M140 23h6v22h-6z" fill="#5c6b3f"/><path d="M96 66h76l-38 26H76Z" fill="#5c6b3f"/><path d="M96 66h76l-8 6H92Z" fill="#a9ba80"/><circle cx="72" cy="61" r="9" fill="#fff"/><circle cx="72" cy="61" r="6" fill="#2e8b57"/><circle cx="72" cy="61" r="3" fill="#d23c3c"/><path d="M190 48c14 2 28 8 30 17-2 8-12 14-28 17 6-10 6-24-2-34Z" fill="#ffb81f"/><path d="M206 57c3 1 5 3 6 6" stroke="#fff" stroke-width="3" fill="none"/><circle cx="223" cy="65" r="6" fill="#151c20"/><ellipse class="prop" cx="228" cy="65" rx="4" ry="36" fill="#dfe6e4" opacity=".8"/></symbol>
+<symbol id="tank" viewBox="0 0 170 86"><path d="M92 26 160 12l2 8-68 16Z" fill="#5c6b3f"/><path d="M156 9l10-2 3 14-10 2Z" fill="#46532f"/><path d="M44 40c2-16 10-24 26-24h20c14 0 20 10 22 24Z" fill="#93a56a"/><path d="M52 34c4-10 10-13 18-13h20c6 0 9 3 12 8Z" fill="#a9ba80"/><path d="M62 9h22v8H62z" fill="#5c6b3f"/><path d="M10 40h122l18 14H4Z" fill="#81935a"/><path d="M4 54h146l-6 6H8Z" fill="#5c6b3f"/><rect x="2" y="54" width="150" height="30" rx="15" fill="#2a3338"/><g fill="#8b979b"><circle cx="18" cy="69" r="9"/><circle cx="42" cy="70" r="9"/><circle cx="66" cy="70" r="9"/><circle cx="90" cy="70" r="9"/><circle cx="114" cy="70" r="9"/><circle cx="137" cy="69" r="9"/></g><g fill="#2a3338"><circle cx="18" cy="69" r="3"/><circle cx="42" cy="70" r="3"/><circle cx="66" cy="70" r="3"/><circle cx="90" cy="70" r="3"/><circle cx="114" cy="70" r="3"/><circle cx="137" cy="69" r="3"/></g></symbol>
+<symbol id="sock" viewBox="0 0 30 34"><path d="M8 2h13v15c0 3 7 5 7 10 0 4-4 6-8 6-7 0-13-5-13-12Z" fill="#fff"/><path d="M8 2h13v5H8zM8 11h13v3H8z" fill="#d23c3c"/></symbol>
 </defs></svg>
-
-<header class="top"><div class="wrap">
-  <span class="brand serif">Amore Lilla</span>
-  <button class="sos" id="openSos">Aiuto subito</button>
-  <button class="round" id="openInfo" aria-label="Informazioni e privacy"><svg class="i"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/></svg></button>
-</div></header>
 
 <main>
 <div id="v-consiglio" data-view>
-  <div class="hero"><svg class="bloom" viewBox="0 0 190 280" aria-hidden="true"><path d="M100 100C108 170 92 220 104 290" stroke="#4d7a52" stroke-width="8" fill="none"/><path d="M99 215C60 214 42 192 38 166 76 166 96 184 99 215Z" fill="#6b9c6e"/><use href="#flower" transform="translate(100 96) rotate(8) scale(1.06)"/></svg>
-    <div class="wrap"><h1 id="hello">Ciao. Che succede?</h1><p>Scrivi come viene. Qui nessuno è sbagliato.</p></div></div>
-  <div class="wrap">
-    <form class="sheet" id="askForm">
-      <div class="seg" id="about" role="group" aria-label="Di chi si tratta"><button type="button" data-v="figlio" aria-pressed="true">Figlio</button><button type="button" data-v="compagna" aria-pressed="false">Compagna</button><button type="button" data-v="io" aria-pressed="false">Io</button></div>
-      <textarea id="q" aria-label="Racconta la situazione" placeholder="Per esempio: stamattina ha lanciato le scarpe e io ho urlato."></textarea>
-      <div class="row"><button type="button" class="btn" data-mic="q" hidden><svg class="i"><use href="#mic"/></svg><span>Detta</span></button><button class="btn main grow" id="askBtn">Chiedi consiglio</button></div>
-      <p class="hint" id="michint">Preferisci parlare? Tocca il microfono sulla tastiera del telefono e detta in italiano.</p>
-    </form>
-    <div class="stack ans" id="chat" aria-live="polite"></div>
-    <button class="btn wide" id="restart" style="margin-top:14px" hidden>Ricomincia da capo</button>
-    <section class="block"><h2>La biblioteca</h2><div id="browse"></div></section>
-  </div>
+  <header class="band lila hero"><div class="in"><h1 id="hello">Ciao. Che succede?</h1><p>Una riga basta. La risposta breve arriva in dieci secondi.</p>
+    <div class="scene" id="scene" role="button" tabindex="0" aria-label="Gioco: il carro armato spara un calzino verso l'aereo"><svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-200 132 -90 74-40 100 20 46l30 24 26-34 34 44 40-26 46 50 40-58 24 30 34-50 40 54 36-24 60 40 60-30 110 66Z" fill="#2c3a41"/><path d="M76 36l-9 12 10 6 8-4 6 4ZM236 46l-8 11 9 3 9-3ZM294 26l-9 13 9 5 7-4 6 3Z" fill="#8f9ea3"/><path d="M-200 132V112c140-18 240 6 360-4 130-10 240-4 440 6v18Z" fill="#3a472b"/><g id="gPlane"><use href="#plane" width="92" height="42"/></g><g id="gSock" visibility="hidden"><use href="#sock" width="16" height="18" x="-8" y="-9"/></g><g id="gTank"><use href="#tank" width="92" height="46.500" y="84"/></g></svg></div>
+    <form class="ask" id="askForm"><div class="row" id="about" role="group" aria-label="Di chi si tratta"><button type="button" data-v="figlio" aria-pressed="true">Figlio</button><button type="button" data-v="compagna" aria-pressed="false">Compagna</button><button type="button" data-v="io" aria-pressed="false">Io</button></div>
+      <textarea id="q" aria-label="Racconta la situazione" placeholder="Ha lanciato le scarpe e io ho urlato."></textarea>
+      <div class="row sp"><button type="button" data-mic="q" hidden><span>Detta</span></button><button class="go" id="askBtn">Chiedi consiglio</button></div><small id="michint">Per parlare: tocca il campo e usa il microfono della tastiera.</small></form>
+    <div class="scorer"><small id="score">Tocca il carro armato: lancia calzini all'aereo.</small><button type="button" id="snd" aria-pressed="true">Suono acceso</button></div>
+    <div class="row"><button class="sun" id="openSos" aria-expanded="false" aria-controls="sos">È un incendio: aiuto subito</button><button id="lucky">Sorprendimi</button></div></div></header>
+  <section class="band dark" id="sos" hidden><div class="in"><h2>Adesso agire, parlare dopo</h2><ol class="sos" id="sosList"></ol><p>Senti che stai per perdere il controllo? Metti tutti al sicuro, esci un attimo dalla stanza e chiama qualcuno. In pericolo: <b>112</b>.</p><div class="row"><button class="sun" id="sosNum">Numeri di aiuto</button><button id="sosTell">Racconta com'è andata</button></div></div></section>
+  <section class="band" id="chatBand" hidden><div class="in"><div class="ans" id="chat" aria-live="polite"></div><div class="row"><button id="restart" hidden>Ricomincia da capo</button></div></div></section>
+  <section class="band mist"><div class="in"><h2>La biblioteca dei consigli</h2><div id="browse"></div></div></section>
 </div>
 
 <div id="v-noi" data-view hidden>
-  <div class="hero"><div class="wrap"><h1>Noi</h1><p>Tocca un piano della piramide. Di cosa c'è fame oggi?</p></div>
-    <svg id="pyr" viewBox="0 0 360 412" role="group" aria-label="Piramide dei bisogni"></svg></div>
-  <div class="wrap">
-    <div class="stack"><div class="seg" id="person" role="group" aria-label="Persona"></div>
-      <div><h2 id="lvTitle"></h2><p id="lvIntro" style="margin-top:6px"></p></div><div id="needs"></div></div>
-    <section class="block"><div class="lilla"><h2>Per tutti e tre</h2><p id="solSum"></p>
-      <label for="solText">Di che momento parliamo? <small>Facoltativo</small></label><input id="solText" placeholder="La sera, tra cena e nanna">
-      <button class="btn main wide" id="solBtn">Troviamo una soluzione per tutti</button></div><div class="ans" id="solOut" aria-live="polite"></div></section>
-    <section class="block"><h2>Dal sentimento al bisogno</h2><p>Come stai? Tocca la parola più vicina.</p><div class="chips" id="feel"></div><div id="feelOut" aria-live="polite"></div></section>
-    <section class="block" id="inner"><h2>Il bambino che eri</h2><p>Quando qualcosa ti fa scattare, a volte risponde il bimbo di allora. Scegli un piano, leggi piano, ascolta cosa arriva.</p><div class="chips" id="innerLv"></div><div class="lilla" id="innerOut" aria-live="polite"></div>
-      <form id="innerForm" class="stack" style="padding-top:0"><label for="innerText">Cosa ti torna in mente?</label><textarea id="innerText"></textarea><div class="row"><button type="button" class="btn" data-mic="innerText" hidden><svg class="i"><use href="#mic"/></svg><span>Detta</span></button><button class="btn main grow">Salva nelle note</button></div></form><p class="hint">Se arrivano ricordi pesanti, fermati. Parlane con una persona di fiducia o con un professionista.</p></section>
-    <section class="block"><h2>Cosa manca più spesso</h2><p class="hint">Gli ultimi 30 giorni, per la persona scelta sopra.</p><div id="overview" class="stack" style="padding-top:0"></div></section>
-    <section class="block"><h2>I nostri profili</h2><p>Più racconti, più il consiglio calza.</p><div id="profiles"></div></section>
-  </div>
+  <header class="band lila"><div class="in two"><div class="pyr" id="pyr"><svg class="top" viewBox="0 0 240 110" aria-hidden="true"><use href="#plane"/></svg></div><div class="box" id="lvBox"></div></div></header>
+  <section class="band"><div class="in"><h2>Chi ha bisogno di cosa?</h2><p>Scegli una persona e tocca un bisogno: una volta «manca», due volte «così così», tre volte «sazio».</p>
+    <div class="row" id="person" role="group" aria-label="Persona"></div><p class="sm" id="guess"></p><div class="w two" id="needs"></div>
+    <label for="solText">Di che momento parliamo? <small>Facoltativo</small></label><input id="solText" placeholder="La sera, tra cena e nanna">
+    <p class="sm" id="solSum"></p><div class="row"><button class="go" id="solBtn">Troviamo una soluzione per tutti</button><button class="bare" id="clearBtn">Svuota le scelte</button></div><div class="ans" id="solOut" aria-live="polite"></div></div></section>
+  <section class="band mist"><div class="in two"><div class="box"><h3>Dal sentimento al bisogno</h3><p>Cosa senti adesso?</p><div class="chips" id="feel"></div><div id="feelOut" aria-live="polite"></div></div>
+    <div class="box" id="profiles"></div><div class="box"><h3 id="ovTitle">Cosa manca più spesso</h3><div class="ov" id="overview"></div><small>Dai bisogni segnati negli ultimi 30 giorni.</small></div></div></section>
+  <section class="band dark" id="inner"><div class="in two"><div class="stack"><h2>Il bambino che eri</h2><p>Quando qualcosa ti fa scattare, a volte al volante c'è il bimbo di allora. Scegli un piano, leggi con calma, ascolta cosa arriva.</p><div class="chips" id="innerLv"></div><div id="innerOut" class="stack" aria-live="polite"></div></div>
+    <form class="ask" id="innerForm"><label for="innerText">Cosa ti torna in mente?</label><textarea id="innerText"></textarea><div class="row sp"><button type="button" data-mic="innerText" hidden><span>Detta</span></button><button class="go">Salva nelle note</button></div><small>Se arrivano ricordi pesanti, fermati. Parlane con una persona di fiducia o con un professionista.</small></form></div></section>
 </div>
 
 <div id="v-fasi" data-view hidden>
-  <div class="hero"><div class="wrap"><h1>Fasi</h1><p>Tutti i bisogni ci sono a ogni età. Crescendo si sposta solo il peso.</p></div></div>
-  <div class="wrap"><div class="stack"><div class="lilla"><h2>Tre domande bastano</h2><ol><li>In che fase è?</li><li>Quale bisogno chiama, adesso?</li><li>Cosa tocca a me: cura, guida, amore o stima?</li></ol><p>Le radici vengono prima dei fiori: se manca il sonno, parlare di rispetto serve a poco.</p></div></div><div class="stack" id="phases" style="gap:0"></div></div>
+  <header class="band lila"><div class="in"><h1>Le fasi di autonomia</h1><p>Tre volte tuo figlio fa un grande salto verso l'indipendenza. Ogni volta ha bisogno di qualcosa di diverso da te.</p><div class="ph" id="phTabs" role="group" aria-label="Età"></div></div></header>
+  <div id="phases"></div>
 </div>
 
 <div id="v-parole" data-view hidden>
-  <div class="hero"><div class="wrap"><h1>Parole</h1><p>Frasi pronte per quando in testa c'è solo rumore.</p></div></div>
-  <div class="wrap">
-    <div class="stack"><div class="lilla"><h2>Da sciacallo a giraffa</h2><p>Lo sciacallo in noi accusa. La giraffa ha il cuore grande e vede lontano. Scrivi la frase che ti brucia in bocca.</p>
-      <textarea id="sci" style="min-height:78px" aria-label="Frase dello sciacallo" placeholder="In questa casa faccio tutto io!"></textarea>
-      <div class="row"><button type="button" class="btn" style="background:#fff" data-mic="sci" hidden><svg class="i"><use href="#mic"/></svg><span>Detta</span></button><button class="btn main grow" id="sciBtn">Traduci in giraffa</button></div></div><div class="ans" id="sciOut" aria-live="polite"></div></div>
-    <section class="block"><h2>Prima di parlare</h2><div id="check"></div><p id="checkOut" class="step" aria-live="polite" hidden></p></section>
-    <section class="block"><h2>Le frasi</h2><input id="phSearch" type="search" aria-label="Cerca una frase" placeholder="Cerca: scarpe, stanco, empatia"><div class="chips" id="phFilter"></div><label class="tick" for="deOn"><input type="checkbox" id="deOn" checked>Mostra il tedesco</label><div id="phList"></div></section>
-  </div>
+  <header class="band lila"><div class="in"><h1>Frasi pronte all'uso</h1><p>Usale come spinta e falle tue. Tuo figlio sente subito se parli tu o un manuale.</p>
+    <div class="ask"><label for="sci">Traducimi questa frase</label><textarea id="sci" style="min-height:76px" placeholder="Scrivi quello che hai sulla punta della lingua. Anche il peggio."></textarea><div class="row sp"><button type="button" data-mic="sci" hidden><span>Detta</span></button><button class="go" id="sciBtn">Da sciacallo a giraffa</button></div></div><div class="ans onlila" id="sciOut" aria-live="polite"></div></div></header>
+  <section class="band"><div class="in"><div class="scroll" id="phFilter"></div><input id="phSearch" type="search" aria-label="Cerca una frase" placeholder="Cerca: scarpe, stanco, empatia"><label class="tick" for="deOn"><input type="checkbox" id="deOn" checked>Mostra tedesco e vocaboli</label><div class="w3" id="phList"></div></div></section>
+  <section class="band lila"><div class="in two"><div class="ask"><h2>Vocaboli di tedesco</h2><div class="row" id="vocDir" role="group" aria-label="Direzione"><button data-v="de" aria-pressed="true">Dal tedesco</button><button data-v="it" aria-pressed="false">Dall'italiano</button></div><div class="stack" id="card" aria-live="polite"></div></div>
+    <div class="box"><div class="chips" id="vocGroup"></div><details><summary><span>Tutte le parole<small id="vocSum"></small></span></summary><div id="vocList"></div></details></div></div></section>
+  <section class="band dark"><div class="in"><h2>Prima di parlare, un controllo veloce</h2><p>Tre domande oneste, a te stesso:</p><div class="sos" id="check"></div><p id="checkOut" class="big" aria-live="polite" hidden></p></div></section>
+  <section class="band mist"><div class="in"><h2>Parole piccole, effetto grande</h2><div id="small"></div></div></section>
 </div>
 
 <div id="v-imparare" data-view hidden>
-  <div class="hero"><div class="wrap"><h1>Imparare</h1><p>Otto lezioni da due minuti. Una alla volta, con il caffè.</p></div></div>
-  <div class="wrap"><div class="stack" id="lessons" style="gap:0"></div>
-    <section class="block"><h2>Quiz</h2><div class="seg" id="quizSeg"><button data-v="oss" aria-pressed="true">Osservazione o giudizio</button><button data-v="bis" aria-pressed="false">Bisogno o strategia</button></div><div class="lilla" id="quiz" aria-live="polite"></div></section>
-    <section class="block"><h2>Vocaboli di tedesco</h2><p>Trenta parole per casa vostra. Quelle che sai, le spunti.</p><div class="chips" id="vocGroup"></div>
-      <div class="seg" id="vocDir" role="group" aria-label="Direzione"><button data-v="de" aria-pressed="true">Dal tedesco</button><button data-v="it" aria-pressed="false">Dall'italiano</button></div>
-      <div class="lilla" id="card" aria-live="polite"></div><details><summary><span>Tutte le parole<small id="vocSum"></small></span></summary><div id="vocList" style="gap:0"></div></details></section>
-  </div>
+  <header class="band lila"><div class="in"><h1>Imparare in due minuti</h1><p>Un quiz, otto lezioni corte. Comincia da dove ti stringe la scarpa.</p>
+    <div class="ask"><div class="row" id="quizSeg"><button data-v="oss" aria-pressed="true">Osservazione o giudizio</button><button data-v="bis" aria-pressed="false">Bisogno o strategia</button></div><div class="stack" id="quiz" aria-live="polite"></div></div></div></header>
+  <section class="band"><div class="in"><h2>Le lezioni</h2><div id="lessons"></div></div></section>
+  <section class="band mist"><div class="in"><h2>L'originale: ascoltare Kathy Weber</h2><p>Il suo podcast «Familie Verstehen» è in tedesco. Buono anche per l'orecchio.</p><ul class="cols" id="pod"></ul></div></section>
 </div>
 
 <div id="v-note" data-view hidden>
-  <div class="hero"><div class="wrap"><h1>Note</h1><p>Il tuo spazio. Scrivi per te.</p></div></div>
-  <div class="wrap">
-    <div class="stack"><div class="seg" id="noteSeg"><button data-v="nota" aria-pressed="true">Nota</button><button data-v="rito" aria-pressed="false">Rito della sera</button></div>
-      <form id="noteForm" class="stack" style="padding-top:0"><textarea id="noteText" aria-label="Nuova nota" placeholder="Cosa vuoi ricordare?"></textarea>
-        <div class="row"><button type="button" class="btn" data-mic="noteText" hidden><svg class="i"><use href="#mic"/></svg><span>Detta</span></button><button class="btn main grow">Salva la nota</button></div></form>
-      <form id="ritoForm" class="stack" style="padding-top:0" hidden><h2>Festeggiare e rimpiangere</h2>
-        <label for="ritoF">Cosa festeggio oggi? <small>Un bisogno sazio, tuo o di qualcuno. Anche minuscolo.</small></label><textarea id="ritoF" style="min-height:84px"></textarea>
-        <label for="ritoR">Cosa rimpiango? <small>Con dolcezza. Cosa cercavi, in quel momento?</small></label><textarea id="ritoR" style="min-height:84px"></textarea>
-        <button class="btn main">Salva la serata</button></form></div>
-    <section class="block"><h2>Le tue note</h2><input id="noteSearch" type="search" aria-label="Cerca nelle note" placeholder="Cerca nelle note"><p class="hint" id="noteState" role="status"></p><div id="noteList" class="stack" style="padding-top:0"></div></section>
-  </div>
+  <header class="band lila"><div class="in"><h1>Solo per te</h1><p>Cosa ti ha toccato oggi, cosa ti ha fatto arrabbiare, cosa ti ha fatto ridere?</p>
+    <div class="ask"><div class="row" id="noteSeg"><button data-v="nota" aria-pressed="true">Nota</button><button data-v="rito" aria-pressed="false">Festeggiare e rimpiangere</button></div>
+      <form id="noteForm" class="stack"><textarea id="noteText" aria-label="Nuova nota" placeholder="Oggi mi sono accorto che …"></textarea><div class="row sp"><button type="button" data-mic="noteText" hidden><span>Detta</span></button><button class="go">Salva la nota</button></div></form>
+      <form id="ritoForm" class="stack" hidden><label for="ritoF">Cosa festeggio oggi?</label><small>Un bisogno sazio, tuo o di qualcuno. Anche minuscolo.</small><textarea id="ritoF" style="min-height:84px"></textarea><label for="ritoR">Cosa rimpiango?</label><small>Con dolcezza. Cosa cercavi, in quel momento?</small><textarea id="ritoR" style="min-height:84px"></textarea><div class="row"><button class="go">Salva la serata</button></div></form></div></div></header>
+  <section class="band"><div class="in"><h2>Le tue note</h2><input id="noteSearch" type="search" aria-label="Cerca nelle note" placeholder="Cerca nelle note"><p class="sm" id="noteState" role="status"></p><div id="noteList"></div></div></section>
+  <section class="band mist" id="info"><div class="in"><h2>Dove sono i tuoi dati</h2><p><b id="infoState"></b></p>
+    <div class="box" id="install"><h3>Prima cosa: mettila sulla schermata Home</h3><p>iPhone: in Safari tocca Condividi, poi «Aggiungi alla schermata Home». Android: menu di Chrome, poi «Aggiungi a schermata Home». Fallo prima di scrivere le note e apri l'app sempre da lì. Altrimenti il telefono può svuotare la memoria dopo qualche giorno.</p></div>
+    <p>Note, profili, bisogni segnati, frasi salvate e parole imparate restano nella memoria di questo browser. Telefono e computer hanno quindi contenuti separati. Se cancelli i dati del browser, spariscono. Chi usa questo telefono sbloccato può leggere tutto.</p>
+    <p>L'app è una pagina su GitHub: GitHub vede che la pagina viene aperta, come ogni sito. Quello che scrivi resta qui. A Claude arriva qualcosa solo se copi tu la domanda e la incolli. Se usi «Detta», la voce passa dal servizio di riconoscimento del tuo browser.</p>
+    <p>Salva una copia ogni tanto. Serve anche per spostare tutto su un altro dispositivo. Il file si legge senza password: tienilo al sicuro.</p>
+    <div class="row"><button class="go" id="backup">Salva una copia</button><label class="lb" for="restore">Recupera da un file</label><input type="file" id="restore" accept=".json,application/json"></div></div></section>
 </div>
-<div class="wrap"><footer class="foot"><p>App privata di famiglia. Si ispira alla Comunicazione Nonviolenta di Marshall Rosenberg e al concetto LilaLiebe® di Kathy Weber. Non è una sua offerta. I consigli sono stati scritti con una IA, possono sbagliare e non sostituiscono una terapia.</p><button id="footNum">Numeri di aiuto</button> &nbsp; <button id="footInfo">Dove sono i miei dati?</button></footer></div>
+<footer class="band foot"><div class="in"><p class="sm">App privata di famiglia. Si ispira alla Comunicazione Nonviolenta di Marshall Rosenberg e al concetto LilaLiebe® di Kathy Weber. Non è una sua offerta. I consigli sono stati scritti con una IA, possono sbagliare e non sostituiscono una terapia.</p><div class="row"><button class="bare" id="footNum">Numeri di aiuto</button><button class="bare" id="footInfo">Dove sono i miei dati?</button></div></div></footer>
 </main>
 
-<nav aria-label="Sezioni"><div id="nav"></div></nav>
+<nav id="nav" aria-label="Sezioni"></nav>
 <div id="toast" role="status" hidden><span></span><button>Annulla</button></div>
-
-<dialog id="sos" aria-label="Aiuto subito"><div><div class="dh"><div class="pr" id="sosPr"></div><button class="round" data-close aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></div><div class="big" id="sosBody" aria-live="polite"></div><div class="row"><button class="btn" id="sosBack">Indietro</button><button class="btn main grow" id="sosNext">Avanti</button></div><button class="btn wide" id="sosNum">C'è pericolo: numeri di aiuto</button></div></dialog>
-<dialog id="nums" aria-label="Numeri di aiuto"><div><div class="dh"><h2>Numeri di aiuto</h2><button class="round" data-close aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></div><p>Prima la sicurezza, poi le parole. Se c'è pericolo adesso, chiama il 112. Se il tocco sul numero non parte, digitalo sul telefono.</p><div id="numList"></div><p class="hint">Numeri verificati il 31 dicembre 2026 sui siti ufficiali.</p></div></dialog>
-<dialog id="info" aria-label="Informazioni"><div><div class="dh"><h2>I tuoi dati</h2><button class="round" data-close aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></div>
-  <p id="infoState" class="step"></p>
-  <div id="install"><h3>Prima cosa: mettila sulla schermata Home</h3><p>iPhone: in Safari tocca Condividi, poi «Aggiungi alla schermata Home». Android: menu di Chrome, poi «Aggiungi a schermata Home». Fallo prima di scrivere le note e apri l'app sempre da lì. Altrimenti il telefono può svuotare la memoria dopo qualche giorno.</p></div>
-  <p>Note, profili, bisogni segnati, frasi salvate e parole imparate restano nella memoria di questo browser. Telefono e computer hanno quindi contenuti separati. Se cancelli i dati del browser, spariscono.</p>
-  <p>Chi usa questo telefono sbloccato può leggere tutto. L'app è una pagina su GitHub: GitHub vede che la pagina viene aperta, come ogni sito. Quello che scrivi resta qui.</p>
-  <p>A Claude arriva qualcosa solo se copi tu la domanda e la incolli. Se usi «Detta», la voce passa dal servizio di riconoscimento del tuo browser.</p>
-  <h3>Copia di sicurezza</h3><p>Salva un file ogni tanto. Serve anche per spostare tutto su un altro dispositivo. Il file si legge senza password: tienilo al sicuro.</p>
-  <button class="btn main" id="backup">Salva una copia</button><label class="btn" for="restore">Recupera da un file</label><input type="file" id="restore" accept=".json,application/json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0"></div></dialog>
-<dialog id="edit" aria-label="Modifica nota"><div><div class="dh"><h2>Modifica</h2><button class="round" data-close aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></div><textarea id="editText" style="min-height:220px" aria-label="Testo della nota"></textarea><button class="btn main" id="editSave">Salva</button></div></dialog>
+<dialog id="nums" aria-label="Numeri di aiuto"><div><div class="row sp"><h2>Numeri di aiuto</h2><button data-close>Chiudi</button></div><p>Prima la sicurezza, poi le parole. Se c'è pericolo adesso, chiama il 112. Se il tocco sul numero non parte, digitalo sul telefono.</p><div id="numList"></div><small>Numeri verificati il 31 dicembre 2026 sui siti ufficiali.</small></div></dialog>
+<dialog id="edit" aria-label="Modifica nota"><div><div class="row sp"><h2>Modifica</h2><button data-close>Chiudi</button></div><textarea id="editText" style="min-height:220px" aria-label="Testo della nota"></textarea><div class="row"><button class="go" id="editSave">Salva</button></div></div></dialog>
 
 <script src="data.js"></script>
 <script src="tedesco.js"></script>
 <script src="situazioni.js"></script>
 <script src="situazioni2.js"></script>
 <script src="perche.js"></script>
+<script src="fasi.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
