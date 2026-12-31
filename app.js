@@ -74,7 +74,7 @@ const TABS = [["consiglio", "Consiglio", "M4 5h16v11H10l-5 4v-4H4z"], ["noi", "N
 let tab = "consiglio";
 $("nav").innerHTML = TABS.map(([id, n, d]) => `<a href="#${id}" data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join("");
 const go = (t, top = true) => {
-  if (!TABS.some(x => x[0] === t)) t = "consiglio";
+  if (t !== "metodo" && !TABS.some(x => x[0] === t)) t = "consiglio";
   tab = t;
   $$("[data-view]").forEach(v => v.hidden = v.id !== "v-" + t);
   $$("#nav a").forEach(b => b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
@@ -83,6 +83,7 @@ const go = (t, top = true) => {
   dispatchEvent(new Event("tab"));
 };
 $("nav").onclick = e => { const b = e.target.closest("a"); if (b) { e.preventDefault(); go(b.dataset.tab); } };
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 addEventListener("hashchange", () => go(location.hash.slice(1)));
 
 /* ---------- profili ---------- */
@@ -573,4 +574,5 @@ go(location.hash.slice(1) || "consiglio", false);
 $("install").hidden = matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
 navigator.storage?.persist?.().catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+Object.assign(window, { $, el, go, beep, thump, takeoff });
 }

@@ -26,7 +26,7 @@
 
 <main>
 <div id="v-consiglio" data-view>
-  <header class="band lila hero"><div class="in"><h1 id="hello">Ciao. Che succede?</h1><p>Una riga basta. La risposta breve arriva in dieci secondi.</p>
+  <header class="band lila hero"><div class="in"><button class="how" data-go="metodo"><span>Come funziona LilaLiebe</span><small>2 minuti</small></button><h1 id="hello">Ciao. Che succede?</h1><p>Una riga basta. La risposta breve arriva in dieci secondi.</p>
     <div class="scene" id="scene" role="button" tabindex="0" aria-label="Gioco: il carro armato spara un calzino verso l'aereo"><svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-200 132 -90 74-40 100 20 46l30 24 26-34 34 44 40-26 46 50 40-58 24 30 34-50 40 54 36-24 60 40 60-30 110 66Z" fill="#2c3a41"/><path d="M76 36l-9 12 10 6 8-4 6 4ZM236 46l-8 11 9 3 9-3ZM294 26l-9 13 9 5 7-4 6 3Z" fill="#8f9ea3"/><path d="M-200 132V112c140-18 240 6 360-4 130-10 240-4 440 6v18Z" fill="#3a472b"/><g id="gPlane"><use href="#plane" width="92" height="42"/></g><g id="gSock" visibility="hidden"><use href="#sock" width="16" height="18" x="-8" y="-9"/></g><g id="gTank"><use href="#tank" width="92" height="46.500" y="84"/></g></svg></div>
     <form class="ask" id="askForm"><div class="row" id="about" role="group" aria-label="Di chi si tratta"><button type="button" data-v="figlio" aria-pressed="true">Figlio</button><button type="button" data-v="compagna" aria-pressed="false">Compagna</button><button type="button" data-v="io" aria-pressed="false">Io</button></div>
       <textarea id="q" aria-label="Racconta la situazione" placeholder="Ha lanciato le scarpe e io ho urlato."></textarea>
@@ -36,6 +36,17 @@
   <section class="band dark" id="sos" hidden><div class="in"><h2>Adesso agire, parlare dopo</h2><ol class="sos" id="sosList"></ol><p>Senti che stai per perdere il controllo? Metti tutti al sicuro, esci un attimo dalla stanza e chiama qualcuno. In pericolo: <b>112</b>.</p><div class="row"><button class="sun" id="sosNum">Numeri di aiuto</button><button id="sosTell">Racconta com'è andata</button></div></div></section>
   <section class="band" id="chatBand" hidden><div class="in"><div class="ans" id="chat" aria-live="polite"></div><div class="row"><button id="restart" hidden>Ricomincia da capo</button></div></div></section>
   <section class="band mist"><div class="in"><h2>La biblioteca dei consigli</h2><div id="browse"></div></div></section>
+</div>
+
+<div id="v-metodo" data-view hidden>
+  <header class="band lila"><div class="in"><div><button data-go="consiglio">Indietro</button></div><h1>Come funziona LilaLiebe</h1><p>Un metodo della tedesca Kathy Weber per crescere i figli senza bracci di ferro. La base è la Comunicazione Nonviolenta di Marshall Rosenberg.</p>
+    <div class="brief"><div class="ln"><h3>L'idea</h3><p>Sotto ogni comportamento c'è un bisogno. Vale per i figli, per lei e per te.</p></div><div class="ln"><h3>Come si fa</h3><p>Guardi, senti, trovi il bisogno. Poi chiedi.</p></div><div class="ln"><h3>Il punto</h3><p>È un modo di guardare le persone. Le frasi vengono dopo.</p></div></div></div></header>
+  <section class="band dark"><div class="in"><h2>I quattro passi</h2><p>Tre si fanno in silenzio. Si parla solo al quarto.</p><ol class="sos" id="m4"></ol></div></section>
+  <section class="band mist"><div class="in"><h2>Provaci tu</h2><div class="ask" id="mTry" aria-live="polite"></div></div></section>
+  <section class="band"><div class="in"><h2>Con i figli: tre mosse</h2><ol><li>In che fase di autonomia è?</li><li>Quale bisogno pesa di più, in quella fase?</li><li>Cosa tocca a me: cura, guida, amore o stima?</li></ol><div id="mGrid"></div><p class="sm">Il bisogno al centro di tutto è il legame. I bisogni ci sono tutti insieme, a ogni età: cambia solo il peso. Le età sono indicative.</p><div class="row"><button data-go="fasi">Guarda le fasi</button></div></div></section>
+  <section class="band mist"><div class="in"><h2>Se vuoi andare più a fondo</h2><div id="mDeep"></div></div></section>
+  <section class="band dark"><div class="in two"><div class="stack"><h2>Chi è Kathy Weber</h2><p>Formatrice tedesca di Comunicazione Nonviolenta secondo Rosenberg, autrice e madre di due figli. Ha sviluppato LilaLiebe unendo la CNV a idee sul legame e sullo sviluppo dei bambini.</p><p>Qui la vedi e la ascolti di persona, in tedesco:</p><div class="row"><a class="b" href="https://kw-herzenssache.de/lilaliebe/" target="_blank" rel="noopener noreferrer">LilaLiebe</a><a class="b" href="https://kw-herzenssache.de/gewaltfreie-kommunikation/" target="_blank" rel="noopener noreferrer">I quattro passi</a><a class="b" href="https://kw-herzenssache.de/podcast/" target="_blank" rel="noopener noreferrer">Il podcast</a></div></div>
+    <div class="stack"><h2>E Marshall Rosenberg?</h2><p>Psicologo americano (1934-2015). Ha creato la Comunicazione Nonviolenta e l'ha portata in scuole, famiglie e zone di conflitto.</p><p class="sm">Questa pagina è un riassunto indipendente, scritto con una IA a partire dalle pagine pubbliche di Kathy Weber (31 dicembre 2026). Lei non l'ha scritta né controllata.</p></div></div></section>
 </div>
 
 <div id="v-noi" data-view hidden>
@@ -100,5 +111,6 @@
 <script src="perche.js"></script>
 <script src="fasi.js"></script>
 <script src="app.js"></script>
+<script src="metodo.js"></script>
 </body>
 </html>
